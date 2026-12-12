@@ -112,7 +112,7 @@ class ImportBookmarksForm(forms.Form):
             raise forms.ValidationError("Only accept html files")
 
         if size > 5 * 1024 * 1024:
-            raise forms.ValidationError("Maaximum size allowed is 5MB")
+            raise forms.ValidationError("Maximum size allowed is 5MB")
 
         return html_file
 
