@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
 
-from bookmarks.forms import BookmarkForm
+from bookmarks.forms import BookmarkForm, SearchForm, ImportBookmarksForm
 from bookmarks.models import Tag, Bookmark, Profile
 
 User=get_user_model()
@@ -102,3 +104,57 @@ class TestBookmarkForm(TestCase):
             set(bookmark.tags.values_list("name", flat=True)),
             {"python", "django"},
         )
+
+class TestSearchForm(TestCase):
+
+    def test_query_submission(self):
+        form=SearchForm(data={"query":"Django"})
+
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.cleaned_data["query"], "Django")
+
+    def test_empty_query_raise_validation_error(self):
+        form=SearchForm(data={"query": ""})
+        self.assertFalse(form.is_valid())
+        self.assertIn("query", form.errors)
+
+    def test_maximum_length_of_query(self):
+        query="a"*201
+        form=SearchForm(data={"query":query})
+        self.assertFalse(form.is_valid())
+        self.assertIn("query", form.errors)
+
+class TestImportBookmarksForm(TestCase):
+    def test_valid_html_file_upload(self):
+        html_file=SimpleUploadedFile(
+            "bookmark.html",
+            b"<html><body>Bookmarks</body></html>",
+            content_type="text/html",
+        )
+        form=ImportBookmarksForm(
+            files={"html_file": html_file}
+        )
+        self.assertTrue(form.is_valid())
+
+    def test_invalid_file_extension(self):
+        txt_file=SimpleUploadedFile(
+            "bookmarks.txt",
+            b"<html><body>Bookmarks</body></html>",
+            content_type="text/html",
+        )
+        form=ImportBookmarksForm(files={"html_file":txt_file})
+        self.assertFalse(form.is_valid())
+        self.assertIn("html_file", form.errors)
+
+    def test_file_size_limit(self):
+        file_content=b"a"*(5*1024*1024+1)
+        html_file = SimpleUploadedFile(
+            "bookmarks.html",
+            file_content,
+            content_type="text/html",
+        )
+        form=ImportBookmarksForm(
+            files={"html_file": html_file}
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("html_file", form.errors)
