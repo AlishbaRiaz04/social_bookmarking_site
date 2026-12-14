@@ -1,0 +1,14 @@
+{% extends "bookmarks/base.html" %}
+
+{% block title %}Edit Bookmark{% endblock %}
+
+{% block content %}
+
+<h1>Edit Bookmark</h1>
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Update Bookmark</button>
+</form>
+{% endblock %}

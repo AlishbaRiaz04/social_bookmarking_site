@@ -13,6 +13,10 @@ class BookmarkForm(forms.ModelForm):
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["tag_names"].initial=",".join(
+                self.instance.tags.values_list("name", flat=True)
+            )
         self.user = user
 
     class Meta:

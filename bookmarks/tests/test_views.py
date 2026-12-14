@@ -43,3 +43,75 @@ class BookmarkListViewTests(TestCase):
 
 
 
+class EditBookmarkTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="alice",
+            password="testpass123"
+        )
+
+        self.client.login(
+            username="alice",
+            password="testpass123"
+        )
+
+        self.bookmark = Bookmark.objects.create(                user=self.user,
+            title="Python Roadmap",
+            url="https://roadmap.sh/python",
+            description="Learn Python",
+            is_public=False
+        )
+
+    def test_owner_can_access_edit_page(self):
+        response = self.client.get(
+            reverse("edit_bookmark", args=[self.bookmark.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_owner_can_update_bookmark(self):
+        response = self.client.post(
+            reverse("edit_bookmark", args=[self.bookmark.pk]),
+            {
+                "title": "Updated Python Roadmap",
+                "url": "https://roadmap.sh/python",
+                "description": "Updated description",
+                "is_public": True,
+                "tag_names": "python, django, backend",
+            }
+        )
+
+        self.bookmark.refresh_from_db()
+
+        self.assertRedirects(response, reverse("bookmark_list"))
+        self.assertEqual(self.bookmark.title, "Updated Python Roadmap")
+        self.assertEqual(self.bookmark.description, "Updated description")
+        self.assertTrue(self.bookmark.is_public)
+
+        tag_names = list(
+            self.bookmark.tags.values_list("name", flat=True)
+        )
+        self.assertCountEqual(
+            tag_names,
+            ["python", "django", "backend"]
+        )
+
+    def test_user_cannot_edit_another_users_bookmark(self):
+        bob = User.objects.create_user(
+            username="bob",
+            password="testpass123"
+        )
+
+        self.client.logout()
+        self.client.login(
+            username="bob",
+            password="testpass123"
+        )
+
+        response = self.client.get(
+            reverse("edit_bookmark", args=[self.bookmark.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)
+

@@ -1,5 +1,6 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.urls import reverse
 from .forms import BookmarkForm
 from .models import Bookmark
 
@@ -27,5 +28,22 @@ def bookmark_list(request):
     ).order_by("-created_at")
 
     return render(request, "bookmarks/bookmark_list.html", {"bookmarks": bookmarks})
+
+@login_required
+def edit_bookmark(request, pk):
+    bookmark=get_object_or_404(Bookmark, pk=pk, user=request.user)
+    if request.method == "POST":
+        form=BookmarkForm(request.POST, instance=bookmark, user=request.user)
+
+        if form.is_valid():
+            form.save()
+            return redirect("bookmark_list")
+
+    else:
+        form=BookmarkForm(instance=bookmark, user=request.user)
+
+    return render(request, "bookmarks/edit_bookmark.html", {"form": form})
+
+
 
 
