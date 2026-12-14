@@ -1,0 +1,14 @@
+{% extends 'bookmarks/base.html' %}
+
+{% block title %}Create Bookmark{% endblock %}
+
+{% block content %}
+
+    <h2>Create Bookmark</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Bookmark</button>
+    </form>
+
+{% endblock %}

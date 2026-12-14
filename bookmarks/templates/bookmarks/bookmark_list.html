@@ -1,0 +1,43 @@
+
+{% extends "bookmarks/base.html" %}
+
+{% block title %}My Bookmarks{% endblock %}
+
+{% block content %}
+    <h1>My Bookmarks</h1>
+
+    {% if bookmarks %}
+        {% for bookmark in bookmarks %}
+            <article>
+                <h2>{{ bookmark.title }}</h2>
+                <p>
+                    <a href="{{ bookmark.url }}" target="_blank">
+                        {{ bookmark.url }}
+                    </a>
+                </p>
+
+                <p>{{ bookmark.description }}</p>
+
+                <p>Tags:
+                    {% for tag in bookmark.tags.all %}
+                        <span>{{ tag.name }}</span>
+                    {% empty %}
+                        <span>No tags</span>
+                    {% endfor %}
+                </p>
+
+                <p>
+                    Visibility:
+                    {% if bookmark.is_public %}
+                        Public
+                    {% else %}
+                        Private
+                    {% endif %}
+                </p>
+            </article>
+        {% endfor %}
+    {% else %}
+        <p>You haven't saved any bookmarks yet.</p>
+        <a href="{% url 'create_bookmark' %}">Create your first bookmark</a>
+    {% endif %}
+{% endblock %}
