@@ -35,6 +35,7 @@
                     {% endif %}
                 </p>
                 <a href="{% url 'edit_bookmark' bookmark.pk %}">Edit</a>
+                <a href="{% url 'delete_bookmark' bookmark.pk %}">Delete</a>
             </article>
         {% endfor %}
     {% else %}

@@ -115,3 +115,61 @@ class EditBookmarkTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+class DeleteBookmarkTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="alice",
+            password="testpass123"
+        )
+
+        self.client.login(
+            username="alice",
+            password="testpass123"
+            )
+
+        self.bookmark = Bookmark.objects.create(
+            user=self.user,
+            title="Python Roadmap",
+            url="https://roadmap.sh/python",
+            description="Learn Python",
+            is_public=False
+        )
+    def test_owner_can_delete_bookmark(self):
+        response=self.client.post(
+            reverse("delete_bookmark", args=[self.bookmark.pk])
+        )
+        self.assertRedirects(response, reverse("bookmark_list"))
+        self.assertFalse(
+            Bookmark.objects.filter(pk=self.bookmark.pk).exists())
+
+    def test_get_request_does_not_delete_bookmark(self):
+        response = self.client.get(
+            reverse("delete_bookmark", args=[self.bookmark.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(Bookmark.objects.filter(pk=self.bookmark.pk).exists())
+
+    def test_user_cannot_delete_another_users_bookmark(self):
+        User.objects.create_user(
+            username="bob",
+            password="testpass123"
+        )
+        self.client.logout()
+        self.client.login(
+            username="bob",
+            password="testpass123"
+        )
+        response = self.client.post(
+            reverse("delete_bookmark", args=[self.bookmark.pk])
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(
+            Bookmark.objects.filter(pk=self.bookmark.pk).exists()
+        )
+
+
+
+
+

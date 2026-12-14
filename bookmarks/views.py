@@ -44,6 +44,23 @@ def edit_bookmark(request, pk):
 
     return render(request, "bookmarks/edit_bookmark.html", {"form": form})
 
+@login_required
+def delete_bookmark(request, pk):
+    bookmark=get_object_or_404(
+        Bookmark,
+        pk=pk,
+        user=request.user
+    )
+    if request.method=="POST":
+        bookmark.delete()
+        return redirect("bookmark_list")
+
+    return render(
+        request,
+        "bookmarks/delete_bookmark.html",
+        {"bookmark": bookmark}
+    )
+
 
 
 
