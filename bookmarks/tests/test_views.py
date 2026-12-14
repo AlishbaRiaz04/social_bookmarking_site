@@ -169,6 +169,49 @@ class DeleteBookmarkTests(TestCase):
             Bookmark.objects.filter(pk=self.bookmark.pk).exists()
         )
 
+class PublicBookmarkTests(TestCase):
+    def setUp(self):
+        self.user=User.objects.create_user(
+            username="alice",
+            password="testpass123"
+        )
+        self.public_bookmark=Bookmark.objects.create(
+            user=self.user,
+            title="Python Roadmap",
+            url="https://roadmap.sh/python",
+            is_public=True
+        )
+        self.private_bookmark=Bookmark.objects.create(
+            user=self.user,
+            title="Private Notes",
+            url="https://example.com/private",
+            is_public=False,
+        )
+
+    def test_anonymous_user_can_access_public_bookmarks(self):
+        response=self.client.get(
+            reverse("public_bookmarks")
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_public_bookmarks_appear(self):
+        response=self.client.get(
+            reverse("public_bookmarks")
+        )
+        self.assertIn(
+            self.public_bookmark,
+            response.context["bookmarks"]
+        )
+    def test_private_bookmarks_do_not_appear(self):
+        response=self.client.get(
+            reverse("public_bookmarks")
+        )
+        self.assertNotIn(
+            self.private_bookmark,
+            response.context["bookmarks"]
+        )
+
+
 
 
 

@@ -61,6 +61,12 @@ def delete_bookmark(request, pk):
         {"bookmark": bookmark}
     )
 
+def public_view(request):
+    bookmarks=Bookmark.objects.filter(
+        is_public=True
+    ).order_by("-created_at")
+    return render(request, "bookmarks/public_bookmark_list.html", {"bookmarks": bookmarks})
+
 
 
 

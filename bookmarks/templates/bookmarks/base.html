@@ -17,6 +17,7 @@
                     <span>Hello, {{ user.username }}</span>
                     <a href="{% url 'bookmark_list' %}">My Bookmarks</a>
                     <a href="{% url 'create_bookmark' %}">Create Bookmark</a>
+                    <a href="{% url 'public_bookmarks' %}">Explore</a>
                     <form method="POST" action="{% url 'logout' %}">
                         {% csrf_token %}
                         <button type="submit">Logout</button>
