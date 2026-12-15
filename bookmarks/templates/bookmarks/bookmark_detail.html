@@ -1,0 +1,25 @@
+{% extends "bookmarks/base.html" %}
+
+{% block content %}
+    <h1>{{ bookmark.title }}</h1>
+
+    <p>{{ bookmark.description }}</p>
+
+    <p>
+        <a href="{{ bookmark.url }}" target="_blank">
+            Visit Website
+        </a>
+    </p>
+
+    <p>Tags:
+        {% for tag in bookmark.tags.all %}
+            {{ tag.name }}
+        {% empty %}
+            No tags
+        {% endfor %}
+    </p>
+
+    <p>Saved by: {{ bookmark.user.username }}</p>
+
+    <a href="{% url 'public_bookmarks' %}">Back to Public Bookmarks</a>
+{% endblock %}

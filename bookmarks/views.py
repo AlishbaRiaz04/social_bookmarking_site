@@ -1,8 +1,10 @@
+from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
-from .forms import BookmarkForm
+from .forms import BookmarkForm, SearchForm
 from .models import Bookmark
+
 
 # Create your views here.
 @login_required
@@ -61,11 +63,39 @@ def delete_bookmark(request, pk):
         {"bookmark": bookmark}
     )
 
+def bookmark_detail(request, pk):
+    bookmarks = Bookmark.objects.filter(is_public=True)
+
+    if request.user.is_authenticated:
+        bookmarks = bookmarks | Bookmark.objects.filter(user=request.user)
+
+    bookmark = get_object_or_404(bookmarks, pk=pk)
+
+    return render(
+        request,
+        "bookmarks/bookmark_detail.html",
+        {"bookmark": bookmark}
+    )
+
 def public_view(request):
     bookmarks=Bookmark.objects.filter(
         is_public=True
     ).order_by("-created_at")
     return render(request, "bookmarks/public_bookmark_list.html", {"bookmarks": bookmarks})
+
+def search_bookmarks(request):
+    form=SearchForm(request.GET)
+    results=Bookmark.objects.none()
+    if form.is_valid():
+        query=form.cleaned_data["query"]
+        results=Bookmark.objects.filter(
+            is_public=True).filter(
+            Q(title__icontains=query) |
+            Q(description__icontains=query) |
+            Q(tags__name__icontains=query)
+        ).distinct()
+
+    return render(request, "bookmarks/search_results.html", {"results": results, "form": form})
 
 
 

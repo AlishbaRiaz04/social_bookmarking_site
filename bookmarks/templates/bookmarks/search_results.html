@@ -1,0 +1,27 @@
+{% extends "bookmarks/base.html" %}
+
+{% block content %}
+    <h1>Search Bookmarks</h1>
+
+    <form method="GET">
+        {{ form.as_p }}
+        <button type="submit">Search</button>
+    </form>
+
+    <hr>
+
+    {% for bookmark in results %}
+        <div>
+            <h2>
+                <a href="{% url 'bookmark_detail' bookmark.pk %}">
+                    {{ bookmark.title }}
+                </a>
+            </h2>
+
+            <p>{{ bookmark.description }}</p>
+            <p>Saved by: {{ bookmark.user.username }}</p>
+        </div>
+    {% empty %}
+        <p>No matching public bookmarks found.</p>
+    {% endfor %}
+{% endblock %}
