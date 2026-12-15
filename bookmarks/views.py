@@ -1,9 +1,9 @@
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.urls import reverse
+from django.views.decorators.http import require_POST
 from .forms import BookmarkForm, SearchForm
-from .models import Bookmark
+from .models import Bookmark, Profile
 
 
 # Create your views here.
@@ -96,6 +96,45 @@ def search_bookmarks(request):
         ).distinct()
 
     return render(request, "bookmarks/search_results.html", {"results": results, "form": form})
+
+@login_required
+@require_POST
+def follow_user(request, profile_id):
+    target_profile=get_object_or_404(Profile, pk=profile_id)
+    current_profile=request.user.profile
+
+    if current_profile!=target_profile:
+         current_profile.following.add(target_profile)
+
+    return redirect("public_bookmarks")
+
+@login_required
+@require_POST
+def unfollow_user(request, profile_id):
+    target_profile=get_object_or_404(Profile, pk=profile_id)
+    current_profile=request.user.profile
+
+    current_profile.following.remove(target_profile)
+
+    return redirect("public_bookmarks")
+
+@login_required
+def discover_users(request):
+    current_profile, created = Profile.objects.get_or_create(
+        user=request.user
+    )
+
+    profiles = Profile.objects.exclude(
+        user=request.user
+    ).select_related("user")
+
+    return render(
+        request,
+        "bookmarks/discover_users.html",
+        {"profiles": profiles}
+    )
+
+
 
 
 

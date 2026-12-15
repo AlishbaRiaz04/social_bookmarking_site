@@ -1,0 +1,25 @@
+{% extends "bookmarks/base.html" %}
+
+{% block content %}
+    <h1>Discover Users</h1>
+
+    {% for profile in profiles %}
+        <div>
+            <h3>{{ profile.user.username }}</h3>
+
+            {% if profile in request.user.profile.following.all %}
+                <form method="POST" action="{% url 'unfollow_user' profile.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Unfollow</button>
+                </form>
+            {% else %}
+                <form method="POST" action="{% url 'follow_user' profile.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Follow</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No other users found.</p>
+    {% endfor %}
+{% endblock %}

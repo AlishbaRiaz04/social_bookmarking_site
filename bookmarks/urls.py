@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from .views import discover_users
 
 urlpatterns=[
     path("create/", views.create_bookmark, name="create_bookmark"),
@@ -9,4 +10,7 @@ urlpatterns=[
     path("public/", views.public_view, name="public_bookmarks"),
     path("bookmark/<int:pk>/", views.bookmark_detail, name="bookmark_detail"),
     path("search/", views.search_bookmarks, name="search_bookmarks"),
+    path("follow/<int:profile_id>/", views.follow_user, name="follow_user"),
+    path("unfollow/<int:profile_id>/", views.unfollow_user, name="unfollow_user"),
+    path("users/", views.discover_users, name="discover_users"),
 ]

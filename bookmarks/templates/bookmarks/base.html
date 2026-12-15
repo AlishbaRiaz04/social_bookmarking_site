@@ -15,6 +15,7 @@
             <div>
                 {% if user.is_authenticated %}
                     <span>Hello, {{ user.username }}</span>
+                    <a href="{% url 'discover_users' %}">Discover Users</a>
                     <a href="{% url 'search_bookmarks' %}">Search Bookmarks</a>
                     <a href="{% url 'bookmark_list' %}">My Bookmarks</a>
                     <a href="{% url 'create_bookmark' %}">Create Bookmark</a>
