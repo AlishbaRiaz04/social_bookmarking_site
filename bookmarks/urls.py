@@ -14,4 +14,6 @@ urlpatterns=[
     path("unfollow/<int:profile_id>/", views.unfollow_user, name="unfollow_user"),
     path("users/", views.discover_users, name="discover_users"),
     path("feed/", views.shared_feed, name="shared_feed"),
+    path("register/", views.register, name="register"),
 ]
+

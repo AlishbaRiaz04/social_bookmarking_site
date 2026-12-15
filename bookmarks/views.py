@@ -2,9 +2,10 @@ from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.contrib.auth.forms import UserCreationForm
+
 from .forms import BookmarkForm, SearchForm
 from .models import Bookmark, Profile
-
 
 # Create your views here.
 @login_required
@@ -147,6 +148,22 @@ def shared_feed(request):
         request,
         "bookmarks/shared_feed.html",
         {"bookmarks": bookmarks}
+    )
+
+def register(request):
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect("login")
+    else:
+        form = UserCreationForm()
+
+    return render(
+        request,
+        "registration/register.html",
+        {"form": form}
     )
 
 
