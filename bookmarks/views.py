@@ -134,6 +134,21 @@ def discover_users(request):
         {"profiles": profiles}
     )
 
+@login_required
+def shared_feed(request):
+    following_profiles=request.user.profile.following.all()
+
+    bookmarks=Bookmark.objects.filter(
+        user__profile__in=following_profiles,
+        is_public=True,
+    ).select_related("user").prefetch_related("tags").order_by("-created_at")
+
+    return render(
+        request,
+        "bookmarks/shared_feed.html",
+        {"bookmarks": bookmarks}
+    )
+
 
 
 

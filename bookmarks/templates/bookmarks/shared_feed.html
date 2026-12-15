@@ -1,0 +1,28 @@
+{% extends "bookmarks/base.html" %}
+
+{% block content %}
+    <h1>Shared Feed</h1>
+
+    {% for bookmark in bookmarks %}
+        <div>
+            <h2>
+                <a href="{% url 'bookmark_detail' bookmark.pk %}">
+                    {{ bookmark.title }}
+                </a>
+            </h2>
+
+            <p>{{ bookmark.description }}</p>
+            <p>Shared by: {{ bookmark.user.username }}</p>
+
+            <p>
+                {% for tag in bookmark.tags.all %}
+                    {{ tag.name }}
+                {% empty %}
+                    No tags
+                {% endfor %}
+            </p>
+        </div>
+    {% empty %}
+        <p>No bookmarks from people you follow yet.</p>
+    {% endfor %}
+{% endblock %}
