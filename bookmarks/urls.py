@@ -15,5 +15,8 @@ urlpatterns=[
     path("users/", views.discover_users, name="discover_users"),
     path("feed/", views.shared_feed, name="shared_feed"),
     path("register/", views.register, name="register"),
+    path("import/", views.import_bookmarks, name="import_bookmarks"),
 ]
+
+
 

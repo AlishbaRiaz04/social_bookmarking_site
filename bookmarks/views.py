@@ -3,8 +3,11 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib.auth.forms import UserCreationForm
+from bs4 import BeautifulSoup
+from urllib.parse import urlsplit
+from django.contrib import messages
 
-from .forms import BookmarkForm, SearchForm
+from .forms import BookmarkForm, SearchForm, ImportBookmarksForm
 from .models import Bookmark, Profile
 
 # Create your views here.
@@ -166,6 +169,74 @@ def register(request):
         {"form": form}
     )
 
+@login_required
+def import_bookmarks(request):
+    if request.method == "POST":
+        form = ImportBookmarksForm(request.POST, request.FILES)
+
+        if form.is_valid():
+            html_file = form.cleaned_data["html_file"]
+            html_content = html_file.read().decode(
+                "utf-8",
+                errors="replace"
+            )
+
+            soup = BeautifulSoup(html_content, "html.parser")
+
+            existing_urls = set(
+                Bookmark.objects.filter(
+                    user=request.user
+                ).values_list("url", flat=True)
+            )
+
+            imported_count = 0
+            skipped_count = 0
+
+            for link in soup.find_all("a", href=True):
+                url = link["href"].strip()
+
+                parsed_url = urlsplit(url)
+
+                if (
+                    parsed_url.scheme not in ("http", "https")
+                    or not parsed_url.netloc
+                    or len(url) > 400
+                ):
+                    skipped_count += 1
+                    continue
+
+                if url in existing_urls:
+                    skipped_count += 1
+                    continue
+
+                title = link.get_text(" ", strip=True) or url
+
+                Bookmark.objects.create(
+                    user=request.user,
+                    title=title[:200],
+                    url=url,
+                    is_public=False,
+                )
+
+                existing_urls.add(url)
+                imported_count += 1
+
+            messages.success(
+                request,
+                f"Imported {imported_count} bookmarks. "
+                f"Skipped {skipped_count} invalid or duplicate links."
+            )
+
+            return redirect("bookmark_list")
+
+    else:
+        form = ImportBookmarksForm()
+
+    return render(
+        request,
+        "bookmarks/import_bookmarks.html",
+        {"form": form}
+    )
 
 
 
