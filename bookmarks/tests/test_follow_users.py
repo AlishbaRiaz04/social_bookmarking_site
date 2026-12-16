@@ -92,3 +92,93 @@ class FollowUserTests(TestCase):
             self.alice_profile,
             response.context["profiles"]
         )
+
+
+    def test_htmx_follow_returns_unfollow_button(self):
+        self.client.login(
+            username="alice",
+            password="testpass123"
+        )
+
+        response = self.client.post(
+            f"/follow/{self.bob_profile.pk}/",
+            HTTP_HX_REQUEST="true"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Unfollow")
+        self.assertIn(
+            self.bob_profile,
+            self.alice_profile.following.all()
+        )
+
+    def test_htmx_unfollow_returns_follow_button(self):
+        self.alice_profile.following.add(self.bob_profile)
+
+        self.client.login(
+            username="alice",
+            password="testpass123"
+        )
+
+        response = self.client.post(
+            f"/unfollow/{self.bob_profile.pk}/",
+            HTTP_HX_REQUEST="true"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Follow")
+        self.assertNotContains(response, "Unfollow")
+        self.assertNotIn(
+            self.bob_profile,
+            self.alice_profile.following.all()
+        )
+
+    def test_htmx_follow_returns_updated_button(self):
+        self.client.login(
+            username="alice",
+            password="testpass123"
+        )
+
+        response = self.client.post(
+            f"/follow/{self.bob_profile.pk}/",
+            HTTP_HX_REQUEST="true"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "bookmarks/partials/follow_button.html"
+        )
+        self.assertContains(response, "Unfollow")
+
+        self.assertTrue(
+            self.alice_profile.following.filter(
+                pk=self.bob_profile.pk
+            ).exists()
+        )
+
+    def test_htmx_unfollow_returns_updated_button(self):
+        self.alice_profile.following.add(self.bob_profile)
+
+        self.client.login(
+            username="alice",
+            password="testpass123"
+        )
+
+        response = self.client.post(
+            f"/unfollow/{self.bob_profile.pk}/",
+            HTTP_HX_REQUEST="true"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "bookmarks/partials/follow_button.html"
+        )
+        self.assertContains(response, "Follow")
+
+        self.assertFalse(
+            self.alice_profile.following.filter(
+                pk=self.bob_profile.pk
+            ).exists()
+        )

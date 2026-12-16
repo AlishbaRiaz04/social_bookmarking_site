@@ -1,0 +1,21 @@
+<div id="follow-button-{{ profile.id }}">
+    {% if profile in request.user.profile.following.all %}
+        <form method="POST"
+              action="{% url 'unfollow_user' profile.id %}"
+              hx-post="{% url 'unfollow_user' profile.id %}"
+              hx-target="#follow-button-{{ profile.id }}"
+              hx-swap="outerHTML">
+            {% csrf_token %}
+            <button type="submit">Unfollow</button>
+    </form>
+    {% else %}
+        <form method="POST"
+              action="{% url 'follow_user' profile.id %}"
+              hx-post="{% url 'follow_user' profile.id %}"
+              hx-target="#follow-button-{{ profile.id }}"
+              hx-swap="outerHTML">
+            {% csrf_token %}
+            <button type="submit">Follow</button>
+        </form>
+    {% endif %}
+</div>

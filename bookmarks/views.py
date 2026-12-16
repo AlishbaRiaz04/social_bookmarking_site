@@ -140,6 +140,13 @@ def follow_user(request, profile_id):
     if current_profile!=target_profile:
          current_profile.following.add(target_profile)
 
+    if request.headers.get("HX-Request")=="true":
+        return render(
+            request,
+            "bookmarks/partials/follow_button.html",
+            {"profile": target_profile}
+        )
+
     return redirect("public_bookmarks")
 
 @login_required
@@ -149,6 +156,12 @@ def unfollow_user(request, profile_id):
     current_profile=request.user.profile
 
     current_profile.following.remove(target_profile)
+    if request.headers.get("HX-Request") == "true":
+        return render(
+            request,
+            "bookmarks/partials/follow_button.html",
+            {"profile": target_profile}
+        )
 
     return redirect("public_bookmarks")
 
