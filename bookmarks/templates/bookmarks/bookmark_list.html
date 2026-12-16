@@ -6,8 +6,8 @@
 {% block content %}
     <h1>My Bookmarks</h1>
 
-    {% if bookmarks %}
-        {% for bookmark in bookmarks %}
+    {% if page_obj %}
+        {% for bookmark in page_obj %}
             <article>
                 <h2>{{ bookmark.title }}</h2>
                 <p>
@@ -38,6 +38,23 @@
                 <a href="{% url 'delete_bookmark' bookmark.pk %}">Delete</a>
             </article>
         {% endfor %}
+<div class="pagination">
+
+    {% if page_obj.has_previous %}
+        <a href="?page=1">First</a>
+        <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+    {% endif %}
+
+    <span>
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+    {% endif %}
+
+</div>
     {% else %}
         <p>You haven't saved any bookmarks yet.</p>
         <a href="{% url 'create_bookmark' %}">Create your first bookmark</a>

@@ -6,6 +6,7 @@ from django.contrib.auth.forms import UserCreationForm
 from bs4 import BeautifulSoup
 from urllib.parse import urlsplit
 from django.contrib import messages
+from django.core.paginator import Paginator
 
 from .forms import BookmarkForm, SearchForm, ImportBookmarksForm
 from .models import Bookmark, Profile
@@ -32,8 +33,15 @@ def bookmark_list(request):
     bookmarks=Bookmark.objects.filter(
         user=request.user
     ).order_by("-created_at")
+    paginator=Paginator(bookmarks, 10)
+    page_number=request.GET.get("page")
+    page_obj=paginator.get_page(page_number)
 
-    return render(request, "bookmarks/bookmark_list.html", {"bookmarks": bookmarks})
+    return render(
+        request,
+        "bookmarks/bookmark_list.html",
+        {"page_obj": page_obj, "bookmarks": page_obj}
+    )
 
 @login_required
 def edit_bookmark(request, pk):
@@ -85,7 +93,16 @@ def public_view(request):
     bookmarks=Bookmark.objects.filter(
         is_public=True
     ).order_by("-created_at")
-    return render(request, "bookmarks/public_bookmark_list.html", {"bookmarks": bookmarks})
+
+    paginator=Paginator(bookmarks, 10)
+    page_number=request.GET.get("page")
+    page_obj=paginator.get_page(page_number)
+
+    return render(
+        request,
+        "bookmarks/public_bookmark_list.html",
+        {"page_obj": page_obj, "bookmarks": page_obj}
+    )
 
 def search_bookmarks(request):
     form=SearchForm(request.GET)
@@ -97,9 +114,22 @@ def search_bookmarks(request):
             Q(title__icontains=query) |
             Q(description__icontains=query) |
             Q(tags__name__icontains=query)
-        ).distinct()
+        ).distinct().order_by("-created_at", "-pk")
+    search_query = request.GET.get("query", "")
+    paginator=Paginator(results, 10)
+    page_number=request.GET.get("page")
+    page_obj=paginator.get_page(page_number)
 
-    return render(request, "bookmarks/search_results.html", {"results": results, "form": form})
+    return render(
+        request,
+        "bookmarks/search_results.html",
+        {
+            "page_obj": page_obj,
+            "results": results,
+            "form": form,
+            "search_query": search_query,
+        }
+    )
 
 @login_required
 @require_POST
@@ -145,12 +175,16 @@ def shared_feed(request):
     bookmarks=Bookmark.objects.filter(
         user__profile__in=following_profiles,
         is_public=True,
-    ).select_related("user").prefetch_related("tags").order_by("-created_at")
+    ).select_related("user").prefetch_related("tags").order_by("-created_at", "-pk")
+
+    paginator=Paginator(bookmarks, 10)
+    page_number=request.GET.get("page")
+    page_obj=paginator.get_page(page_number)
 
     return render(
         request,
         "bookmarks/shared_feed.html",
-        {"bookmarks": bookmarks}
+        {"page_obj": page_obj, "bookmarks": page_obj}
     )
 
 def register(request):
@@ -173,28 +207,23 @@ def register(request):
 def import_bookmarks(request):
     if request.method == "POST":
         form = ImportBookmarksForm(request.POST, request.FILES)
-
         if form.is_valid():
             html_file = form.cleaned_data["html_file"]
             html_content = html_file.read().decode(
                 "utf-8",
                 errors="replace"
             )
-
             soup = BeautifulSoup(html_content, "html.parser")
-
             existing_urls = set(
                 Bookmark.objects.filter(
                     user=request.user
                 ).values_list("url", flat=True)
             )
-
             imported_count = 0
             skipped_count = 0
 
             for link in soup.find_all("a", href=True):
                 url = link["href"].strip()
-
                 parsed_url = urlsplit(url)
 
                 if (
@@ -217,7 +246,6 @@ def import_bookmarks(request):
                     url=url,
                     is_public=False,
                 )
-
                 existing_urls.add(url)
                 imported_count += 1
 
@@ -237,6 +265,8 @@ def import_bookmarks(request):
         "bookmarks/import_bookmarks.html",
         {"form": form}
     )
+
+
 
 
 

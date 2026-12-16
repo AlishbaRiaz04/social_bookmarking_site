@@ -10,7 +10,7 @@
 
     <hr>
 
-    {% for bookmark in results %}
+    {% for bookmark in page_obj %}
         <div>
             <h2>
                 <a href="{% url 'bookmark_detail' bookmark.pk %}">
@@ -24,4 +24,31 @@
     {% empty %}
         <p>No matching public bookmarks found.</p>
     {% endfor %}
+{% if page_obj.has_other_pages %}
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?query={{ search_query|urlencode }}&page=1">First</a>
+
+            <a href="?query={{ search_query|urlencode }}&page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?query={{ search_query|urlencode }}&page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+
+            <a href="?query={{ search_query|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+                Last
+            </a>
+        {% endif %}
+
+    </div>
+{% endif %}
 {% endblock %}
