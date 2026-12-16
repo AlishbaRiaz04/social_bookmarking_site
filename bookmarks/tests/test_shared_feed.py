@@ -22,15 +22,9 @@ class SharedFeedTests(TestCase):
             password="testpass123"
         )
 
-        self.alice_profile = Profile.objects.create(
-            user=self.alice
-        )
-        self.bob_profile = Profile.objects.create(
-            user=self.bob
-        )
-        self.charlie_profile = Profile.objects.create(
-            user=self.charlie
-        )
+        self.alice_profile = self.alice.profile
+        self.bob_profile = self.bob.profile
+        self.charlie_profile = self.charlie.profile
 
         # Alice follows Bob, but not Charlie.
         self.alice_profile.following.add(self.bob_profile)

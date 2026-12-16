@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-<script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,9 +18,9 @@
                     <span>Hello, {{ user.username }}</span>
                     <a href="{% url 'shared_feed' %}">Shared Feed</a>
                     <a href="{% url 'discover_users' %}">Discover Users</a>
-                    <a href="{% url 'search_bookmarks' %}">Search Bookmarks</a>
+                    <a href="{% url 'search_bookmarks' %}" id="search-link">Search Bookmarks</a>
                     <a href="{% url 'bookmark_list' %}">My Bookmarks</a>
-                    <a href="{% url 'create_bookmark' %}">Create Bookmark</a>
+                    <a href="{% url 'create_bookmark' %}" id="create-bookmark-link">Create Bookmark</a>
                     <a href="{% url 'public_bookmarks' %}">Explore</a>
                     <form method="POST" action="{% url 'logout' %}">
                         {% csrf_token %}
@@ -42,7 +41,39 @@
         {% endblock %}
     </main>
 
-    {% block extra_js %}{% endblock %}
+{% block extra_js %}
+    <script>
+        document.addEventListener("keydown", function(event) {
+            const activeElement = document.activeElement;
+
+            const isTyping =
+                activeElement.tagName === "INPUT" ||
+                activeElement.tagName === "TEXTAREA" ||
+                activeElement.tagName === "SELECT" ||
+                activeElement.isContentEditable;
+
+            if (isTyping || event.ctrlKey || event.altKey || event.metaKey) {
+                return;
+            }
+
+            if (event.key === "/") {
+                event.preventDefault();
+
+                const searchInput = document.querySelector(
+                    'input[name="query"]'
+                );
+
+                if (searchInput) {
+                    searchInput.focus();
+                }
+            }
+
+            if (event.key.toLowerCase() === "n") {
+                window.location.href = "{% url 'create_bookmark' %}";
+            }
+        });
+    </script>
+{% endblock %}
 
 </body>
 </html>

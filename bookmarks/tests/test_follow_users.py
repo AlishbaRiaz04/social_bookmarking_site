@@ -18,12 +18,8 @@ class FollowUserTests(TestCase):
             password="testpass123"
         )
 
-        self.alice_profile = Profile.objects.create(
-            user=self.alice
-        )
-        self.bob_profile = Profile.objects.create(
-            user=self.bob
-        )
+        self.alice_profile = self.alice.profile
+        self.bob_profile = self.bob.profile
 
     def test_user_can_follow_another_user(self):
         self.client.login(

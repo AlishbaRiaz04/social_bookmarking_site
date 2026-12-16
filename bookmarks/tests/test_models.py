@@ -100,23 +100,17 @@ class TestProfile(TestCase):
             password="testpass123",
         )
     def test_profile_creation_and_string_representation(self):
-        profile=Profile.objects.create(
-            user=self.user
-        )
+        profile=self.user.profile
         self.assertEqual(profile.user, self.user)
         self.assertEqual(str(profile), "alice's profile")
 
     def test_follow_relationship(self):
-        profile1=Profile.objects.create(
-            user=self.user,
-        )
+        profile1=self.user.profile
         user2=User.objects.create_user(
             username="bob",
             password="testpass123"
         )
-        profile2=Profile.objects.create(
-            user=user2
-        )
+        profile2=user2.profile
         profile1.following.add(profile2)
         self.assertIn(profile2, profile1.following.all())
         self.assertIn(profile1, profile2.followers.all())

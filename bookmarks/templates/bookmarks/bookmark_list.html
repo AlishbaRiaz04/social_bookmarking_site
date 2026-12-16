@@ -1,5 +1,6 @@
 
 {% extends "bookmarks/base.html" %}
+{% load bookmark_filters %}
 
 {% block title %}My Bookmarks{% endblock %}
 
@@ -12,7 +13,7 @@
                 <h2>{{ bookmark.title }}</h2>
                 <p>
                     <a href="{{ bookmark.url }}" target="_blank">
-                        {{ bookmark.url }}
+                        {{ bookmark.url|domain_name }}
                     </a>
                 </p>
 
