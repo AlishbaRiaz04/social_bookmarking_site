@@ -62,7 +62,7 @@ class BookmarkForm(forms.ModelForm):
         return cleaned_tags
 
     def clean_url(self):
-        url = self.cleaned_data["url"]
+        url =normalize_url(self.cleaned_data["url"])
 
         if self.user:
             duplicates = Bookmark.objects.filter(

@@ -42,7 +42,7 @@ class TestBookmarkForm(TestCase):
         Bookmark.objects.create(
             user=self.user,
             title="Existing bookmark",
-            url="https://docs.djangoproject.com/",
+            url=normalize_url("https://docs.djangoproject.com/")
         )
         form_data = {
             "title": "Another bookmark",
