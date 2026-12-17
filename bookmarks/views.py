@@ -33,7 +33,7 @@ def create_bookmark(request):
 def bookmark_list(request):
     bookmarks=Bookmark.objects.filter(
         user=request.user
-    ).order_by("-created_at")
+    ).prefetch_related("tags").order_by("-created_at")
     paginator=Paginator(bookmarks, 10)
     page_number=request.GET.get("page")
     page_obj=paginator.get_page(page_number)
@@ -93,7 +93,7 @@ def bookmark_detail(request, pk):
 def public_view(request):
     bookmarks=Bookmark.objects.filter(
         is_public=True
-    ).order_by("-created_at")
+    ).select_related("user").prefetch_related("tags").order_by("-created_at")
 
     paginator=Paginator(bookmarks, 10)
     page_number=request.GET.get("page")
@@ -117,7 +117,7 @@ def search_bookmarks(request):
             Q(title__icontains=search_query) |
             Q(description__icontains=search_query) |
             Q(tags__name__icontains=search_query)
-        ).distinct().order_by("-created_at", "-pk")
+        ).distinct().select_related("user").prefetch_related("tags").order_by("-created_at", "-pk")
 
 
     paginator=Paginator(results, 10)
@@ -143,6 +143,7 @@ def follow_user(request, profile_id):
 
     if current_profile!=target_profile:
          current_profile.following.add(target_profile)
+    target_profile.is_following = current_profile != target_profile
 
     if request.headers.get("HX-Request")=="true":
         return render(
@@ -160,7 +161,10 @@ def unfollow_user(request, profile_id):
     current_profile=request.user.profile
 
     current_profile.following.remove(target_profile)
+    target_profile.is_following = False
+
     if request.headers.get("HX-Request") == "true":
+
         return render(
             request,
             "bookmarks/partials/follow_button.html",
@@ -171,18 +175,25 @@ def unfollow_user(request, profile_id):
 
 @login_required
 def discover_users(request):
-    current_profile, created = Profile.objects.get_or_create(
+    current_profile, _ = Profile.objects.get_or_create(
         user=request.user
     )
 
     profiles = Profile.objects.exclude(
         user=request.user
-    ).select_related("user")
+    ).select_related("user").order_by("user__username")
+
+    paginator=Paginator(profiles, 10)
+    page_obj=paginator.get_page(request.GET.get("page"))
+
+    following_ids = set(current_profile.following.values_list("id", flat=True))
+    for profile in page_obj:
+        profile.is_following = profile.id in following_ids
 
     return render(
         request,
         "bookmarks/discover_users.html",
-        {"profiles": profiles}
+        {"page_obj": page_obj}
     )
 
 @login_required

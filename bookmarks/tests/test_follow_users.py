@@ -2,6 +2,7 @@
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from bookmarks.models import Profile
+from django.urls import reverse
 
 User = get_user_model()
 
@@ -82,11 +83,11 @@ class FollowUserTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(
             self.bob_profile,
-            response.context["profiles"]
+            response.context["page_obj"]
         )
         self.assertNotIn(
             self.alice_profile,
-            response.context["profiles"]
+            response.context["page_obj"]
         )
 
 
@@ -178,3 +179,25 @@ class FollowUserTests(TestCase):
                 pk=self.bob_profile.pk
             ).exists()
         )
+    def test_follow_htmx_response_shows_unfollow_button(self):
+        self.client.login(username="alice", password="testpass123")
+
+        response = self.client.post(
+            f"/follow/{self.bob_profile.pk}/",
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Unfollow")
+
+    def test_unfollow_htmx_response_shows_follow_button(self):
+        self.alice_profile.following.add(self.bob_profile)
+        self.client.login(username="alice", password="testpass123")
+
+        response = self.client.post(
+            f"/unfollow/{self.bob_profile.pk}/",
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, ">Follow<")
