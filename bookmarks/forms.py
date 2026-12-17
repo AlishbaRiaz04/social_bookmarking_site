@@ -1,5 +1,6 @@
 from django import forms
 from .models import Bookmark, Tag
+from .utils import normalize_url
 
 
 class BookmarkForm(forms.ModelForm):
@@ -44,9 +45,15 @@ class BookmarkForm(forms.ModelForm):
         tags = self.cleaned_data["tag_names"].split(",")
         seen = set()
         cleaned_tags = []
+        max_length=Tag._meta.get_field("name").max_length
 
         for tag in tags:
             tag = tag.strip().lower()
+
+            if len(tag) > max_length:
+                raise forms.ValidationError(
+                    f"Tags can be at most {max_length} characters long."
+                )
 
             if tag and tag not in seen:
                 cleaned_tags.append(tag)

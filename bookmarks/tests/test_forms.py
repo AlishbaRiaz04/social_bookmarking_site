@@ -5,7 +5,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 
 from bookmarks.forms import BookmarkForm, SearchForm, ImportBookmarksForm
 from bookmarks.models import Tag, Bookmark, Profile
-
+from bookmarks.utils import normalize_url
 User=get_user_model()
 class TestBookmarkForm(TestCase):
     def setUp(self):
@@ -54,6 +54,21 @@ class TestBookmarkForm(TestCase):
         form = BookmarkForm(data=form_data, user=self.user)
         self.assertFalse(form.is_valid())
         self.assertIn("url", form.errors)
+
+    def test_duplicate_url_ignores_case_and_trailing_slash(self):
+        Bookmark.objects.create(
+            user=self.user,
+            title="Existing bookmark",
+            url="https://dup.com",
+        )
+        for variant in ["https://dup.com/", "HTTPS://DUP.com", "https://DUP.com/"]:
+            form = BookmarkForm(
+                data={"title": "x", "url": variant, "tag_names": ""},
+                user=self.user,
+            )
+            self.assertFalse(form.is_valid(), variant)
+            self.assertIn("url", form.errors)
+
     def test_different_user_saves_same_url(self):
         Bookmark.objects.create(
             user=self.user,
@@ -104,7 +119,20 @@ class TestBookmarkForm(TestCase):
             set(bookmark.tags.values_list("name", flat=True)),
             {"python", "django"},
         )
+    def test_tag_over_max_length_is_invalid(self):
+        form = BookmarkForm(
+            data={"title": "x", "url": "https://long.com", "tag_names": "x" * 101},
+            user=self.user,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("tag_names", form.errors)
 
+    def test_tag_at_max_length_is_valid(self):
+        form = BookmarkForm(
+            data={"title": "x", "url": "https://long.com", "tag_names": "x" * 100},
+            user=self.user,
+        )
+        self.assertTrue(form.is_valid())
 class TestSearchForm(TestCase):
 
     def test_query_submission(self):
