@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-from .views import discover_users
+from .views import discover_users, toggle_visibility
 
 urlpatterns=[
     path("create/", views.create_bookmark, name="create_bookmark"),
@@ -16,6 +16,7 @@ urlpatterns=[
     path("feed/", views.shared_feed, name="shared_feed"),
     path("register/", views.register, name="register"),
     path("import/", views.import_bookmarks, name="import_bookmarks"),
+    path("toggle-visibility/<int:pk>/", views.toggle_visibility, name="toggle_visibility"),
 ]
 
 

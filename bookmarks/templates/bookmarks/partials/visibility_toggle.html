@@ -1,0 +1,18 @@
+<div id="visibility-{{ bookmark.pk }}">
+    <form method="POST"
+          action="{% url 'toggle_visibility' bookmark.pk %}"
+          hx-post="{% url 'toggle_visibility' bookmark.pk %}"
+          hx-target="#visibility-{{ bookmark.pk }}"
+          hx-swap="outerHTML"
+          hx-disabled-elt="find button"
+          {% if not bookmark.is_public %}hx-confirm="Make this bookmark public? Anyone will be able to see it."{% endif %}>
+        {% csrf_token %}
+        {% if bookmark.is_public %}
+            <span>Visibility: Public</span>
+            <button type="submit">Make private</button>
+        {% else %}
+            <span>Visibility: Private</span>
+            <button type="submit">Make public</button>
+        {% endif %}
+    </form>
+</div>

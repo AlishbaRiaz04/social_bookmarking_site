@@ -27,14 +27,7 @@
                     {% endfor %}
                 </p>
 
-                <p>
-                    Visibility:
-                    {% if bookmark.is_public %}
-                        Public
-                    {% else %}
-                        Private
-                    {% endif %}
-                </p>
+                {% include "bookmarks/partials/visibility_toggle.html" %}
                 <a href="{% url 'edit_bookmark' bookmark.pk %}">Edit</a>
                 <a href="{% url 'delete_bookmark' bookmark.pk %}">Delete</a>
             </article>

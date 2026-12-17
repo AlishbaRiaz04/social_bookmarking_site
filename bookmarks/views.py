@@ -77,6 +77,21 @@ def delete_bookmark(request, pk):
         {"bookmark": bookmark}
     )
 
+@login_required
+@require_POST
+def toggle_visibility(request, pk):
+    bookmark=get_object_or_404(Bookmark, pk=pk, user=request.user)
+    bookmark.is_public=not bookmark.is_public
+    bookmark.save(update_fields=["is_public", "updated_at"])
+
+    if request.headers.get("HX_Request") == "true":
+        return render(
+            request,
+            "bookmarks/partials/visibility_toggle.html",
+            {"bookmark": bookmark},
+        )
+    return redirect("bookmark_list")
+
 def bookmark_detail(request, pk):
     bookmarks = Bookmark.objects.filter(is_public=True)
 
