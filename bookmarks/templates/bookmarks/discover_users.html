@@ -1,16 +1,35 @@
 {% extends "bookmarks/base.html" %}
 
+{% block title %}Discover Users{% endblock %}
+
 {% block content %}
     <h1>Discover Users</h1>
 
-{% for profile in profiles %}
-    <div>
-        <h3>{{ profile.user.username }}</h3>
+    {% for profile in page_obj %}
+        <div>
+            <h3>{{ profile.user.username }}</h3>
 
-        {% include "bookmarks/partials/follow_button.html" with profile=profile %}
-    </div>
-
+            {% include "bookmarks/partials/follow_button.html" %}
+        </div>
     {% empty %}
         <p>No other users found.</p>
     {% endfor %}
+
+    {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1">First</a>
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+
+            <span>
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+            {% endif %}
+        </div>
+    {% endif %}
 {% endblock %}

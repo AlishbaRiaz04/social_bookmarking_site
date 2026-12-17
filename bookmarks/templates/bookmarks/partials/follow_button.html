@@ -1,5 +1,5 @@
 <div id="follow-button-{{ profile.id }}">
-    {% if profile in request.user.profile.following.all %}
+    {% if profile.is_following %}
         <form method="POST"
               action="{% url 'unfollow_user' profile.id %}"
               hx-post="{% url 'unfollow_user' profile.id %}"
