@@ -211,6 +211,50 @@ class PublicBookmarkTests(TestCase):
             response.context["bookmarks"]
         )
 
+class DetailPageActionsTests(TestCase):
+    def setUp(self):
+        self.alice = User.objects.create_user('alice', password='testpass123')
+        self.bob = User.objects.create_user('bob', password='testpass123')
+        self.bookmark = Bookmark.objects.create(
+            user=self.alice, title='Alice page', url='https://alice.example.com', is_public=True,
+        )
+        self.url = reverse('bookmark_detail', args=[self.bookmark.pk])
+        self.edit_url = reverse('edit_bookmark', args=[self.bookmark.pk])
+        self.follow_url = reverse('follow_user', args=[self.alice.profile.pk])
+
+    def test_owner_sees_edit_delete_and_no_follow(self):
+        self.client.login(username='alice', password='testpass123')
+        response = self.client.get(self.url)
+        self.assertContains(response, self.edit_url)
+        self.assertContains(response, reverse('delete_bookmark', args=[self.bookmark.pk]))
+        self.assertNotContains(response, self.follow_url)
+        self.assertContains(response, 'Back to My Bookmarks')
+
+    def test_other_user_sees_follow_but_no_edit(self):
+        self.client.login(username='bob', password='testpass123')
+        response = self.client.get(self.url)
+        self.assertContains(response, self.follow_url)
+        self.assertNotContains(response, self.edit_url)
+        self.assertContains(response, 'Back to Explore')
+
+    def test_other_user_sees_unfollow_when_already_following(self):
+        self.bob.profile.following.add(self.alice.profile)
+        self.client.login(username='bob', password='testpass123')
+        response = self.client.get(self.url)
+        self.assertContains(response, reverse('unfollow_user', args=[self.alice.profile.pk]))
+
+    def test_visitor_sees_login_prompt(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Log in')
+        self.assertNotContains(response, self.edit_url)
+        self.assertNotContains(response, self.follow_url)
+
+    def test_private_bookmark_hidden_from_others(self):
+        self.bookmark.is_public = False
+        self.bookmark.save()
+        self.client.login(username='bob', password='testpass123')
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
 
 
 
