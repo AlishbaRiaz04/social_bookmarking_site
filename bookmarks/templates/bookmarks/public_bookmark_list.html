@@ -4,7 +4,7 @@
 {% block content %}
 
 {% for bookmark in page_obj %}
-    <article>
+    <article class="card">
                 <h2>{{ bookmark.title }}</h2>
                 <p>
                     <a href="{{ bookmark.url }}" target="_blank">
@@ -16,9 +16,9 @@
 
                 <p>Tags:
                     {% for tag in bookmark.tags.all %}
-                        <span>{{ tag.name }}</span>
+                        <span class="tag">{{ tag.name }}</span>
                     {% empty %}
-                        <span>No tags</span>
+                        <span class="tag">No tags</span>
                     {% endfor %}
                 </p>
 

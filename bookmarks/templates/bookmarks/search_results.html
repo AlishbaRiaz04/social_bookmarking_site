@@ -11,7 +11,7 @@
     <hr>
 
     {% for bookmark in page_obj %}
-        <div>
+        <div class="card">
             <h2>
                 <a href="{% url 'bookmark_detail' bookmark.pk %}">
                     {{ bookmark.title }}

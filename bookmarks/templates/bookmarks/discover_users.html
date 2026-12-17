@@ -6,7 +6,7 @@
     <h1>Discover Users</h1>
 
     {% for profile in page_obj %}
-        <div>
+        <div class="card">
             <h3>{{ profile.user.username }}</h3>
 
             {% include "bookmarks/partials/follow_button.html" %}

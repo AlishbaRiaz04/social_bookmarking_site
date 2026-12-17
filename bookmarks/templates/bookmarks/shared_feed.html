@@ -5,7 +5,7 @@
     <h1>Shared Feed</h1>
 
     {% for bookmark in page_obj %}
-        <div>
+        <div class="card">
             <h2>
                 <a href="{% url 'bookmark_detail' bookmark.pk %}">
                     {{ bookmark.title }}
@@ -17,9 +17,9 @@
 
             <p>
                 {% for tag in bookmark.tags.all %}
-                    {{ tag.name }}
+                <span class="tag">{{ tag.name }} </span>
                 {% empty %}
-                    No tags
+                <span class="tag">No tags </span>
                 {% endfor %}
             </p>
         </div>
