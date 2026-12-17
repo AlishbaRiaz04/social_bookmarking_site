@@ -17,7 +17,7 @@
 
                 <p>Tags:
                     {% for tag in bookmark.tags.all %}
-                        <span class="tag">{{ tag.name }}</span>
+                        <a class="tag" href="{% url 'tag_bookmarks' tag.name %}">{{ tag.name }}</a>
                     {% empty %}
                         <span class="tag">No tags</span>
                     {% endfor %}
