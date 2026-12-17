@@ -61,6 +61,7 @@
         {% block content %}
         {% endblock %}
     </main>
+    <div id="htmx-error" role="alert" hidden></div>
         {% if user.is_authenticated %}
         <div hidden
              hx-get="{% url 'create_bookmark' %}"

@@ -8,7 +8,7 @@
     <article class="card">
                 <h2><a href="{% url 'bookmark_detail' bookmark.pk %}">{{ bookmark.title }}</a></h2>
                 <p>
-                    <a href="{{ bookmark.url }}" target="_blank">
+                    <a href="{{ bookmark.url }}" target="_blank" rel="noopener noreferrer">
                         {{ bookmark.url|domain_name }}
                     </a>
                 </p>

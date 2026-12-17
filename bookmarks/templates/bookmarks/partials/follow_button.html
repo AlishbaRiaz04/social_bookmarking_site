@@ -1,4 +1,4 @@
-<div id="follow-button-{{ profile.id }}">
+<div id="follow-button-{{ profile.id }}" aria-live="polite">
     {% if profile.is_following %}
         <form method="POST"
               action="{% url 'unfollow_user' profile.id %}"

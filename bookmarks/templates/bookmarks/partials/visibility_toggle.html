@@ -1,4 +1,4 @@
-<div id="visibility-{{ bookmark.pk }}">
+<div id="visibility-{{ bookmark.pk }}" aria-live="polite">
     <form method="POST"
           action="{% url 'toggle_visibility' bookmark.pk %}"
           hx-post="{% url 'toggle_visibility' bookmark.pk %}"

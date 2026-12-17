@@ -20,3 +20,13 @@ document.addEventListener("keydown", function (event) {
         box.focus();
     }
 });
+
+function showHtmxError() {
+    const box = document.getElementById('htmx-error');
+    if (!box) return;
+    box.textContent = 'Something went wrong. Please try again.';
+    box.hidden = false;
+    setTimeout(function () { box.hidden = true; }, 5000);
+}
+document.addEventListener('htmx:responseError', showHtmxError);
+document.addEventListener('htmx:sendError', showHtmxError);
