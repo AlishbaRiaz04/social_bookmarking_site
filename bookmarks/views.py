@@ -10,6 +10,7 @@ from django.core.paginator import Paginator
 
 from .forms import BookmarkForm, SearchForm, ImportBookmarksForm
 from .models import Bookmark, Profile
+from .utils import normalize_url
 
 # Create your views here.
 @login_required
@@ -107,15 +108,18 @@ def public_view(request):
 def search_bookmarks(request):
     form=SearchForm(request.GET)
     results=Bookmark.objects.none()
+    search_query=""
+
     if form.is_valid():
-        query=form.cleaned_data["query"]
+        search_query=form.cleaned_data["query"]
         results=Bookmark.objects.filter(
             is_public=True).filter(
-            Q(title__icontains=query) |
-            Q(description__icontains=query) |
-            Q(tags__name__icontains=query)
+            Q(title__icontains=search_query) |
+            Q(description__icontains=search_query) |
+            Q(tags__name__icontains=search_query)
         ).distinct().order_by("-created_at", "-pk")
-    search_query = request.GET.get("query", "")
+
+
     paginator=Paginator(results, 10)
     page_number=request.GET.get("page")
     page_obj=paginator.get_page(page_number)
@@ -227,16 +231,15 @@ def import_bookmarks(request):
                 errors="replace"
             )
             soup = BeautifulSoup(html_content, "html.parser")
-            existing_urls = set(
-                Bookmark.objects.filter(
-                    user=request.user
-                ).values_list("url", flat=True)
-            )
+            existing_urls = {
+                normalize_url(u)
+                for u in Bookmark.objects.filter(user=request.user).values_list("url", flat=True)
+            }
             imported_count = 0
             skipped_count = 0
 
             for link in soup.find_all("a", href=True):
-                url = link["href"].strip()
+                url = normalize_url(link["href"])
                 parsed_url = urlsplit(url)
 
                 if (

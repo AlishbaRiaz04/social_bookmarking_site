@@ -21,8 +21,13 @@
             <p>{{ bookmark.description }}</p>
             <p>Saved by: {{ bookmark.user.username }}</p>
         </div>
+
     {% empty %}
-        <p>No matching public bookmarks found.</p>
+        {% if search_query %}
+            <p>No matching public bookmarks found.</p>
+        {% else %}
+            <p>Enter a search term above to find public bookmarks</p>
+        {% endif %}
     {% endfor %}
 {% if page_obj.has_other_pages %}
     <div class="pagination">
