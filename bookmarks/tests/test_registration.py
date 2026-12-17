@@ -25,7 +25,7 @@ class RegistrationTests(TestCase):
         self.assertTrue(
             User.objects.filter(username="alice").exists()
         )
-        self.assertRedirects(response, reverse("login"))
+        self.assertRedirects(response, reverse("bookmark_list"))
 
     def test_registration_rejects_duplicate_username(self):
         User.objects.create_user(
@@ -70,3 +70,16 @@ class RegistrationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username="charlie").exists())
+    def test_user_is_logged_in_after_signup(self):
+        self.client.post(reverse('register'), {
+            'username': 'newuser',
+            'password1': 'complex-pass-123',
+            'password2': 'complex-pass-123',
+        })
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_logged_in_user_is_redirected_from_register(self):
+        User.objects.create_user('alice', password='testpass123')
+        self.client.login(username='alice', password='testpass123')
+        response = self.client.get(reverse('register'))
+        self.assertRedirects(response, reverse('bookmark_list'))

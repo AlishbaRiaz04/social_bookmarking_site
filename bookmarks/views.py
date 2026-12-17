@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.contrib.auth import login
 
 from .forms import BookmarkForm, SearchForm, ImportBookmarksForm
 from .models import Bookmark, Profile, Tag
@@ -96,7 +97,7 @@ def bookmark_detail(request, pk):
     visible = Q(is_public=True)
     if request.user.is_authenticated:
         visible |= Q(user=request.user)
-        
+
     bookmark = get_object_or_404(
         Bookmark.objects.select_related('user').prefetch_related('tags'),
         visible,
@@ -252,20 +253,19 @@ def shared_feed(request):
     )
 
 def register(request):
-    if request.method == "POST":
-        form = UserCreationForm(request.POST)
+    if request.user.is_authenticated:
+        return redirect("bookmark_list")
 
+    if request.method=="POST":
+        form=UserCreationForm(request.POST)
         if form.is_valid():
-            form.save()
-            return redirect("login")
-    else:
-        form = UserCreationForm()
+            user=form.save()
+            login(request, user)
+            return redirect('bookmark_list')
 
-    return render(
-        request,
-        "registration/register.html",
-        {"form": form}
-    )
+    else:
+        form=UserCreationForm()
+    return render(request, 'registration/register.html', {'form': form})
 
 @login_required
 def import_bookmarks(request):
