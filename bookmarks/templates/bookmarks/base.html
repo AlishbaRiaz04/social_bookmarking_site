@@ -3,54 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>
-        {% block title %}Social Bookmarking{% endblock %}
-    </title>
+    <title>{% block title %}Social Bookmarking{% endblock %}</title>
     {% block extra_css %}{% endblock %}
     <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
 </head>
-<body>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     <header>
-        <nav>
-            <a href="">Social Bookmarking</a>
+        <nav aria-label="Main navigation">
+            {% if user.is_authenticated %}
+                <a href="{% url 'bookmark_list' %}">Social Bookmarking</a>
+            {% else %}
+                <a href="{% url 'public_bookmarks' %}">Social Bookmarking</a>
+            {% endif %}
+
+            <form method="GET" action="{% url 'search_bookmarks' %}" role="search">
+                <input type="text" name="query" id="nav-search"
+                       placeholder="Search (press /)" aria-label="Search bookmarks">
+                <button type="submit">Search</button>
+            </form>
+
             <div>
+                <a href="{% url 'public_bookmarks' %}">Explore</a>
+
                 {% if user.is_authenticated %}
-                    <span>Hello, {{ user.username }}</span>
                     <a href="{% url 'shared_feed' %}">Shared Feed</a>
                     <a href="{% url 'discover_users' %}">Discover Users</a>
-                    <a href="{% url 'search_bookmarks' %}" id="search-link">Search Bookmarks</a>
                     <a href="{% url 'bookmark_list' %}">My Bookmarks</a>
                     <a href="{% url 'create_bookmark' %}" id="create-bookmark-link">Create Bookmark</a>
-                    <a href="{% url 'public_bookmarks' %}">Explore</a>
+                    <a href="{% url 'import_bookmarks' %}">Import</a>
+                    <span>Hello, {{ user.username }}</span>
                     <form method="POST" action="{% url 'logout' %}">
                         {% csrf_token %}
                         <button type="submit">Logout</button>
                     </form>
                 {% else %}
                     <a href="{% url 'login' %}">Login</a>
-                    {% if not user.is_authenticated %}
-                        <a href="{% url 'register' %}">Register</a>
-                    {% endif %}
+                    <a href="{% url 'register' %}">Register</a>
                 {% endif %}
             </div>
         </nav>
     </header>
 
     <main>
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
         {% block content %}
         {% endblock %}
     </main>
 
-{% block extra_js %}
     <script>
-        document.addEventListener("keydown", function(event) {
-            const activeElement = document.activeElement;
-
+        document.addEventListener("keydown", function (event) {
+            const el = document.activeElement;
             const isTyping =
-                activeElement.tagName === "INPUT" ||
-                activeElement.tagName === "TEXTAREA" ||
-                activeElement.tagName === "SELECT" ||
-                activeElement.isContentEditable;
+                el.tagName === "INPUT" ||
+                el.tagName === "TEXTAREA" ||
+                el.tagName === "SELECT" ||
+                el.isContentEditable;
 
             if (isTyping || event.ctrlKey || event.altKey || event.metaKey) {
                 return;
@@ -58,22 +72,17 @@
 
             if (event.key === "/") {
                 event.preventDefault();
-
-                const searchInput = document.querySelector(
-                    'input[name="query"]'
-                );
-
-                if (searchInput) {
-                    searchInput.focus();
-                }
+                document.getElementById("nav-search").focus();
             }
 
-            if (event.key.toLowerCase() === "n") {
+            {% if user.is_authenticated %}
+            if (event.key === "n") {
                 window.location.href = "{% url 'create_bookmark' %}";
             }
+            {% endif %}
         });
     </script>
-{% endblock %}
 
+    {% block extra_js %}{% endblock %}
 </body>
 </html>
