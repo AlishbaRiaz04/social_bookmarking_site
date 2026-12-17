@@ -1,25 +1,44 @@
 {% extends "bookmarks/base.html" %}
+{% load bookmark_filters %}
+
+{% block title %}{{ bookmark.title }}{% endblock %}
 
 {% block content %}
-    <h1>{{ bookmark.title }}</h1>
+    <article class="card">
+        <h1>{{ bookmark.title }}</h1>
+        <p>
+            <a href="{{ bookmark.url }}" target="_blank" rel="noopener noreferrer">
+                Visit {{ bookmark.url|domain_name }}
+            </a>
+        </p>
+        {% if bookmark.description %}
+            <p>{{ bookmark.description|linebreaksbr }}</p>
+        {% endif %}
+        <p>Tags:
+            {% for tag in bookmark.tags.all %}
+                <span class="tag">{{ tag.name }}</span>
+            {% empty %}
+                <span>No tags</span>
+            {% endfor %}
+        </p>
+        <p>Saved by {{ bookmark.user.username }} on {{ bookmark.created_at|date:"j M Y" }}</p>
 
-    <p>{{ bookmark.description }}</p>
+        {% if is_owner %}
+            {% include "bookmarks/partials/visibility_toggle.html" %}
+            <p>
+                <a href="{% url 'edit_bookmark' bookmark.pk %}">Edit</a>
+                <a href="{% url 'delete_bookmark' bookmark.pk %}">Delete</a>
+            </p>
+        {% elif author_profile %}
+            {% include "bookmarks/partials/follow_button.html" with profile=author_profile %}
+        {% elif not user.is_authenticated %}
+            <p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in</a> to follow {{ bookmark.user.username }}.</p>
+        {% endif %}
+    </article>
 
-    <p>
-        <a href="{{ bookmark.url }}" target="_blank">
-            Visit Website
-        </a>
-    </p>
-
-    <p>Tags:
-        {% for tag in bookmark.tags.all %}
-            {{ tag.name }}
-        {% empty %}
-            No tags
-        {% endfor %}
-    </p>
-
-    <p>Saved by: {{ bookmark.user.username }}</p>
-
-    <a href="{% url 'public_bookmarks' %}">Back to Public Bookmarks</a>
+    {% if is_owner %}
+        <a href="{% url 'bookmark_list' %}">&larr; Back to My Bookmarks</a>
+    {% else %}
+        <a href="{% url 'public_bookmarks' %}">&larr; Back to Explore</a>
+    {% endif %}
 {% endblock %}

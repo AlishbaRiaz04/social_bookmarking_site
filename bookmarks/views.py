@@ -93,17 +93,29 @@ def toggle_visibility(request, pk):
     return redirect("bookmark_list")
 
 def bookmark_detail(request, pk):
-    bookmarks = Bookmark.objects.filter(is_public=True)
-
+    visible = Q(is_public=True)
     if request.user.is_authenticated:
-        bookmarks = bookmarks | Bookmark.objects.filter(user=request.user)
+        visible |= Q(user=request.user)
+        
+    bookmark = get_object_or_404(
+        Bookmark.objects.select_related('user').prefetch_related('tags'),
+        visible,
+        pk=pk,
+    )
+    is_owner = request.user.is_authenticated and bookmark.user_id == request.user.id
+    author_profile = None
 
-    bookmark = get_object_or_404(bookmarks, pk=pk)
+    if request.user.is_authenticated and not is_owner:
+        author_profile, _ = Profile.objects.get_or_create(user=bookmark.user)
+        my_profile, _ = Profile.objects.get_or_create(user=request.user)
+        author_profile.is_following = my_profile.following.filter(
+            pk=author_profile.pk
+        ).exists()
 
     return render(
         request,
-        "bookmarks/bookmark_detail.html",
-        {"bookmark": bookmark}
+        'bookmarks/bookmark_detail.html',
+        {'bookmark': bookmark, 'is_owner': is_owner, 'author_profile': author_profile},
     )
 
 def public_view(request):
