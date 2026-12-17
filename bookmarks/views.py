@@ -351,6 +351,22 @@ def import_bookmarks(request):
 
     return render(request, "bookmarks/import_bookmarks.html", {"form": form})
 
+def tag_bookmarks(request, name):
+    tag = get_object_or_404(Tag, name__iexact=name)
+
+    visible = Q(is_public=True)
+    if request.user.is_authenticated:
+        visible |= Q(user=request.user)
+
+    bookmarks = (
+        Bookmark.objects.filter(visible, tags=tag)
+        .select_related('user')
+        .prefetch_related('tags')
+        .order_by('-created_at', '-pk')
+    )
+    page_obj = Paginator(bookmarks, 10).get_page(request.GET.get('page'))
+
+    return render(request, 'bookmarks/tag_bookmarks.html', {'tag': tag, 'page_obj': page_obj})
 
 
 

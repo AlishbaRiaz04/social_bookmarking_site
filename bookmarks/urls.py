@@ -17,6 +17,7 @@ urlpatterns=[
     path("register/", views.register, name="register"),
     path("import/", views.import_bookmarks, name="import_bookmarks"),
     path("toggle-visibility/<int:pk>/", views.toggle_visibility, name="toggle_visibility"),
+path('tag/<path:name>/', views.tag_bookmarks, name='tag_bookmarks'),
 ]
 
 

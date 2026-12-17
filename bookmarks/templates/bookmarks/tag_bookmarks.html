@@ -1,0 +1,31 @@
+{% extends "bookmarks/base.html" %}
+
+{% block title %}Tag: {{ tag.name }}{% endblock %}
+
+{% block content %}
+    <h1>Bookmarks tagged <span class="tag">{{ tag.name }}</span></h1>
+
+    {% for bookmark in page_obj %}
+        <article class="card">
+            <h2><a href="{% url 'bookmark_detail' bookmark.pk %}">{{ bookmark.title }}</a></h2>
+            <p>{{ bookmark.description }}</p>
+            <p>Saved by: {{ bookmark.user.username }}</p>
+        </article>
+    {% empty %}
+        <p>No bookmarks with this tag.</p>
+    {% endfor %}
+
+    {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1">First</a>
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}
