@@ -5,5 +5,5 @@ register=template.Library()
 
 @register.filter
 def domain_name(url):
-    parsed_url=urlparse(url)
-    return parsed_url.netloc
+    netloc=urlparse(url or '').netloc.lower()
+    return netloc[4:] if netloc.startswith('www.') else netloc
