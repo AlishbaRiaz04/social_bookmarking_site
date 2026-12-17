@@ -1,0 +1,133 @@
+:root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1f2933;
+    --muted: #6b7785;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --danger: #dc2626;
+    --border: #e1e5ea;
+    --radius: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- Header / nav ---------- */
+header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+nav {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+nav > a:first-child {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text);
+}
+nav > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-left: auto;
+}
+nav form { display: flex; gap: 0.4rem; margin: 0; }
+nav input[type="text"] { width: 12rem; }
+
+/* ---------- Layout ---------- */
+main { max-width: 800px; margin: 1.5rem auto; padding: 0 1rem; }
+h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 0 0 0.35rem; }
+h3 { font-size: 1rem; margin: 0 0 0.5rem; }
+
+/* ---------- Cards and tags ---------- */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+.card p { margin: 0.35rem 0; }
+.tag {
+    display: inline-block;
+    background: #e8efff;
+    color: var(--primary-dark);
+    border-radius: 999px;
+    padding: 0.05rem 0.6rem;
+    font-size: 0.8rem;
+    margin-right: 0.25rem;
+}
+
+/* ---------- Forms ---------- */
+main form p { margin: 0 0 1rem; }
+main form label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+input[type="text"], input[type="url"], input[type="password"],
+input[type="email"], textarea, select {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    background: #fff;
+}
+input:focus, textarea:focus, select:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+.helptext { display: block; color: var(--muted); font-size: 0.85rem; }
+ul.errorlist { list-style: none; margin: 0 0 0.4rem; padding: 0; color: var(--danger); font-size: 0.9rem; }
+
+button {
+    background: var(--primary);
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    padding: 0.45rem 0.9rem;
+    font: inherit;
+    cursor: pointer;
+}
+button:hover { background: var(--primary-dark); }
+
+/* ---------- Messages and pagination ---------- */
+.messages { list-style: none; padding: 0; margin: 0 0 1rem; }
+.messages li {
+    background: #e8f5e9;
+    border: 1px solid #c8e6c9;
+    border-radius: 6px;
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.5rem;
+}
+.messages li.error { background: #fdecea; border-color: #f5c6cb; }
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+    nav > div { margin-left: 0; }
+    nav input[type="text"] { width: 100%; }
+}
