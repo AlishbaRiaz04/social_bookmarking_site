@@ -7,6 +7,21 @@ from bookmarks.models import Bookmark
 
 User=get_user_model()
 
+SAMPLE_EXPORT = b"""<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<TITLE>Bookmarks</TITLE>
+<H1>Bookmarks</H1>
+<DL><p>
+<DT><H3>Dev</H3>
+<DL><p>
+<DT><A HREF="https://a.com/" ADD_DATE="1" TAGS="Python, Django" PRIVATE="0">A site</A>
+<DD>Some description of A
+<DT><A HREF="https://b.com" PRIVATE="1">B site</A>
+<DT><A HREF="https://c.com" TAGS="x">C site</A>
+<DD>Desc C
+</DL><p>
+<DT><A HREF="javascript:alert(1)">bad</A>
+</DL><p>"""
+
 class ImportBookmarkTests(TestCase):
     def setUp(self):
         self.user=User.objects.create_user(
@@ -93,3 +108,41 @@ class ImportBookmarkTests(TestCase):
         response=self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertIn("/login/", response.url)
+
+class ImportTagsAndDescriptionTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user("alice", password="testpass123")
+        self.client.login(username="alice", password="testpass123")
+
+    def do_import(self, content=SAMPLE_EXPORT):
+        return self.client.post(
+            "/import/",
+            {"html_file": SimpleUploadedFile("bookmarks.html", content)},
+        )
+
+    def test_description_is_only_the_dd_text(self):
+        self.do_import()
+        a = Bookmark.objects.get(user=self.user, url="https://a.com")
+        self.assertEqual(a.description, "Some description of A")
+
+    def test_tags_are_imported_and_lowercased(self):
+        self.do_import()
+        a = Bookmark.objects.get(user=self.user, url="https://a.com")
+        self.assertEqual(
+            sorted(a.tags.values_list("name", flat=True)), ["django", "python"]
+        )
+
+    def test_private_unless_explicitly_public(self):
+        self.do_import()
+        self.assertTrue(Bookmark.objects.get(url="https://a.com").is_public)
+        self.assertFalse(Bookmark.objects.get(url="https://b.com").is_public)
+        self.assertFalse(Bookmark.objects.get(url="https://c.com").is_public)
+
+    def test_unsafe_links_are_skipped(self):
+        self.do_import()
+        self.assertEqual(Bookmark.objects.filter(user=self.user).count(), 3)
+
+    def test_reimport_does_not_create_duplicates(self):
+        self.do_import()
+        self.do_import()
+        self.assertEqual(Bookmark.objects.filter(user=self.user).count(), 3)

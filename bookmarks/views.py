@@ -7,10 +7,11 @@ from bs4 import BeautifulSoup
 from urllib.parse import urlsplit
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db import transaction
 
 from .forms import BookmarkForm, SearchForm, ImportBookmarksForm
-from .models import Bookmark, Profile
-from .utils import normalize_url
+from .models import Bookmark, Profile, Tag
+from .utils import normalize_url, parse_bookmarks_html
 
 # Create your views here.
 @login_required
@@ -244,62 +245,84 @@ def import_bookmarks(request):
     if request.method == "POST":
         form = ImportBookmarksForm(request.POST, request.FILES)
         if form.is_valid():
-            html_file = form.cleaned_data["html_file"]
-            html_content = html_file.read().decode(
-                "utf-8",
-                errors="replace"
+            html_content = form.cleaned_data["html_file"].read().decode(
+                "utf-8", errors="replace"
             )
-            soup = BeautifulSoup(html_content, "html.parser")
+
             existing_urls = {
                 normalize_url(u)
-                for u in Bookmark.objects.filter(user=request.user).values_list("url", flat=True)
+                for u in Bookmark.objects.filter(
+                    user=request.user
+                ).values_list("url", flat=True)
             }
-            imported_count = 0
+
+            to_create = []
             skipped_count = 0
 
-            for link in soup.find_all("a", href=True):
-                url = normalize_url(link["href"])
+            for item in parse_bookmarks_html(html_content):
+                url = item["url"]
                 parsed_url = urlsplit(url)
 
                 if (
                     parsed_url.scheme not in ("http", "https")
                     or not parsed_url.netloc
                     or len(url) > 400
+                    or url in existing_urls
                 ):
                     skipped_count += 1
                     continue
 
-                if url in existing_urls:
-                    skipped_count += 1
-                    continue
-
-                title = link.get_text(" ", strip=True) or url
-
-                Bookmark.objects.create(
-                    user=request.user,
-                    title=title[:200],
-                    url=url,
-                    is_public=False,
-                )
                 existing_urls.add(url)
-                imported_count += 1
+                to_create.append(item)
 
-            messages.success(
-                request,
-                f"Imported {imported_count} bookmarks. "
-                f"Skipped {skipped_count} invalid or duplicate links."
-            )
+            with transaction.atomic():
+                created = Bookmark.objects.bulk_create([
+                    Bookmark(
+                        user=request.user,
+                        title=item["title"][:200],
+                        url=item["url"],
+                        description=item["description"],
+                        is_public=item["is_public"],
+                    )
+                    for item in to_create
+                ])
+
+                tags_by_name = {}
+                for item in to_create:
+                    for name in item["tags"]:
+                        if name not in tags_by_name:
+                            tags_by_name[name], _ = Tag.objects.get_or_create(
+                                name__iexact=name, defaults={"name": name}
+                            )
+
+                Through = Bookmark.tags.through
+                Through.objects.bulk_create(
+                    [
+                        Through(bookmark_id=bm.pk, tag_id=tags_by_name[name].pk)
+                        for bm, item in zip(created, to_create)
+                        for name in item["tags"]
+                    ],
+                    ignore_conflicts=True,
+                )
+
+            if created:
+                messages.success(
+                    request,
+                    f"Imported {len(created)} bookmarks. "
+                    f"Skipped {skipped_count} invalid or duplicate links."
+                )
+            else:
+                messages.warning(
+                    request,
+                    f"No new bookmarks were imported. "
+                    f"Skipped {skipped_count} invalid or duplicate links."
+                )
 
             return redirect("bookmark_list")
-
     else:
         form = ImportBookmarksForm()
 
-    return render(
-        request,
-        "bookmarks/import_bookmarks.html",
-        {"form": form}
-    )
+    return render(request, "bookmarks/import_bookmarks.html", {"form": form})
 
 
 
