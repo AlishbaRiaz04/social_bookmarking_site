@@ -9,6 +9,8 @@
     {% block extra_css %}{% endblock %}
 
     <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+        <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+    <script src="{% static 'bookmarks/js/shortcuts.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     <header>
@@ -59,32 +61,27 @@
         {% block content %}
         {% endblock %}
     </main>
+        {% if user.is_authenticated %}
+        <div hidden
+             hx-get="{% url 'create_bookmark' %}"
+             hx-trigger="keyup[key=='n' && !ctrlKey && !altKey && !metaKey && !shiftKey && shortcutsEnabled()] from:body"
+             hx-target="main" hx-select="main" hx-swap="outerHTML" hx-push-url="true"></div>
 
-    <script>
-        document.addEventListener("keydown", function (event) {
-            const el = document.activeElement;
-            const isTyping =
-                el.tagName === "INPUT" ||
-                el.tagName === "TEXTAREA" ||
-                el.tagName === "SELECT" ||
-                el.isContentEditable;
+        <div hidden
+             hx-get="{% url 'bookmark_list' %}"
+             hx-trigger="keyup[key=='m' && !ctrlKey && !altKey && !metaKey && !shiftKey && shortcutsEnabled()] from:body"
+             hx-target="main" hx-select="main" hx-swap="outerHTML" hx-push-url="true"></div>
 
-            if (isTyping || event.ctrlKey || event.altKey || event.metaKey) {
-                return;
-            }
+        <div hidden
+             hx-get="{% url 'shared_feed' %}"
+             hx-trigger="keyup[key=='f' && !ctrlKey && !altKey && !metaKey && !shiftKey && shortcutsEnabled()] from:body"
+             hx-target="main" hx-select="main" hx-swap="outerHTML" hx-push-url="true"></div>
+    {% endif %}
 
-            if (event.key === "/") {
-                event.preventDefault();
-                document.getElementById("nav-search").focus();
-            }
-
-            {% if user.is_authenticated %}
-            if (event.key === "n") {
-                window.location.href = "{% url 'create_bookmark' %}";
-            }
-            {% endif %}
-        });
-    </script>
+    <footer>
+        <small>Shortcuts: <kbd>/</kbd> search
+        {% if user.is_authenticated %}· <kbd>n</kbd> new · <kbd>m</kbd> my bookmarks · <kbd>f</kbd> feed{% endif %}</small>
+    </footer>
 
     {% block extra_js %}{% endblock %}
 </body>

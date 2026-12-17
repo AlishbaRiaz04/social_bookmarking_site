@@ -131,3 +131,5 @@ button:hover { background: var(--primary-dark); }
     nav > div { margin-left: 0; }
     nav input[type="text"] { width: 100%; }
 }
+footer { max-width: 800px; margin: 2rem auto; padding: 0 1rem; text-align: center; color: var(--muted); }
+kbd { background: #eef0f3; border: 1px solid var(--border); border-radius: 4px; padding: 0 0.35rem; font-size: 0.8rem; }
