@@ -18,15 +18,18 @@
                 </a>
             </h2>
 
-            <p>{{ bookmark.description }}</p>
-            <p>Saved by: {{ bookmark.user.username }}</p>
+                <p>{{ bookmark.description }}</p>
+                <p>Saved by: {{ bookmark.user.username }}</p>
+                {% if not bookmark.is_public %}
+                    <p><strong>Private</strong> (only you can see this)</p>
+                {% endif %}
         </div>
 
     {% empty %}
         {% if search_query %}
-            <p>No matching public bookmarks found.</p>
+            <p>No matching bookmarks found.</p>
         {% else %}
-            <p>Enter a search term above to find public bookmarks</p>
+            <p>Enter a search term above to public bookmarks</p>
         {% endif %}
     {% endfor %}
 {% if page_obj.has_other_pages %}

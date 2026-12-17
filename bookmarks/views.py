@@ -106,33 +106,41 @@ def public_view(request):
     )
 
 def search_bookmarks(request):
-    form=SearchForm(request.GET)
-    results=Bookmark.objects.none()
-    search_query=""
+    form = SearchForm(request.GET or None)
+    results = Bookmark.objects.none()
+    search_query = ""
 
     if form.is_valid():
-        search_query=form.cleaned_data["query"]
-        results=Bookmark.objects.filter(
-            is_public=True).filter(
-            Q(title__icontains=search_query) |
-            Q(description__icontains=search_query) |
-            Q(tags__name__icontains=search_query)
-        ).distinct().select_related("user").prefetch_related("tags").order_by("-created_at", "-pk")
+        search_query = form.cleaned_data["query"]
 
+        visible = Q(is_public=True)
+        if request.user.is_authenticated:
+            visible |= Q(user=request.user)
 
-    paginator=Paginator(results, 10)
-    page_number=request.GET.get("page")
-    page_obj=paginator.get_page(page_number)
+        results = Bookmark.objects.filter(visible)
+
+        for term in search_query.split()[:8]:
+            results = results.filter(
+                Q(title__icontains=term)
+                | Q(description__icontains=term)
+                | Q(url__icontains=term)
+                | Q(tags__name__icontains=term)
+            )
+
+        results = (
+            results.select_related("user")
+            .prefetch_related("tags")
+            .distinct()
+            .order_by("-created_at", "-pk")
+        )
+
+    paginator = Paginator(results, 10)
+    page_obj = paginator.get_page(request.GET.get("page"))
 
     return render(
         request,
         "bookmarks/search_results.html",
-        {
-            "page_obj": page_obj,
-            "results": results,
-            "form": form,
-            "search_query": search_query,
-        }
+        {"page_obj": page_obj, "form": form, "search_query": search_query},
     )
 
 @login_required
