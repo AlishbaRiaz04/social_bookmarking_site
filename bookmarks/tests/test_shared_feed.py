@@ -97,3 +97,18 @@ class SharedFeedTests(TestCase):
             self.unfollowed_bookmark,
             response.context["bookmarks"]
         )
+
+    def test_feed_recreates_missing_profile(self):
+        self.alice.profile.delete()
+
+        self.client.login(
+            username="alice",
+            password="testpass123"
+        )
+
+        response = self.client.get("/feed/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            Profile.objects.filter(user=self.alice).exists()
+        )

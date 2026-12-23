@@ -201,3 +201,61 @@ class FollowUserTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, ">Follow<")
+
+    def test_follow_user_recreates_missing_profile(self):
+        self.alice.profile.delete()
+
+        self.client.login(
+            username="alice",
+            password="testpass123"
+        )
+
+        response = self.client.post(
+            f"/follow/{self.bob_profile.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        alice_profile = Profile.objects.get(user=self.alice)
+
+        self.assertTrue(
+            alice_profile.following.filter(
+                pk=self.bob_profile.pk
+            ).exists()
+        )
+
+    def test_unfollow_user_recreates_missing_profile(self):
+        self.alice.profile.delete()
+
+        self.client.login(
+            username="alice",
+            password="testpass123"
+        )
+
+        response = self.client.post(
+            f"/unfollow/{self.bob_profile.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            Profile.objects.filter(user=self.alice).exists()
+        )
+
+    def test_follow_missing_profile_with_htmx(self):
+        self.alice.profile.delete()
+
+        self.client.login(
+            username="alice",
+            password="testpass123"
+        )
+
+        response = self.client.post(
+            f"/follow/{self.bob_profile.pk}/",
+            HTTP_HX_REQUEST="true"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Unfollow")
+        self.assertTrue(
+            Profile.objects.filter(user=self.alice).exists()
+        )

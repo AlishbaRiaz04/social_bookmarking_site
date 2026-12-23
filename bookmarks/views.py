@@ -176,7 +176,7 @@ def search_bookmarks(request):
 @require_POST
 def follow_user(request, profile_id):
     target_profile=get_object_or_404(Profile, pk=profile_id)
-    current_profile=request.user.profile
+    current_profile=Profile.objects.get_or_create(user=request.user)[0]
 
     if current_profile!=target_profile:
          current_profile.following.add(target_profile)
@@ -195,7 +195,7 @@ def follow_user(request, profile_id):
 @require_POST
 def unfollow_user(request, profile_id):
     target_profile=get_object_or_404(Profile, pk=profile_id)
-    current_profile=request.user.profile
+    current_profile=Profile.objects.get_or_create(user=request.user)[0]
 
     current_profile.following.remove(target_profile)
     target_profile.is_following = False
@@ -235,7 +235,8 @@ def discover_users(request):
 
 @login_required
 def shared_feed(request):
-    following_profiles=request.user.profile.following.all()
+    current_profile, _ =Profile.objects.get_or_create(user=request.user)
+    following_profiles=current_profile.following.all()
 
     bookmarks=Bookmark.objects.filter(
         user__profile__in=following_profiles,
