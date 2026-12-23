@@ -191,3 +191,44 @@ class SharedFeedPaginationTests(TestCase):
             self.assertTrue(bookmark.is_public)
             self.assertEqual(bookmark.user, self.followed_user)
 
+class DiscoverUsersPaginationTests(TestCase):
+    def setUp(self):
+        self.viewer = User.objects.create_user(
+            username="viewer",
+            password="testpassword123"
+        )
+        self.client.force_login(self.viewer)
+
+        for i in range(12):
+            User.objects.create_user(
+                username=f"user{i:02d}",
+                password="testpassword123"
+            )
+
+    def test_discover_users_first_page_contains_ten_users(self):
+        response = self.client.get(reverse("discover_users"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["page_obj"]), 10)
+        self.assertEqual(
+            response.context["page_obj"].paginator.count,
+            12
+        )
+
+    def test_discover_users_second_page_contains_remaining_users(self):
+        response = self.client.get(
+            reverse("discover_users"),
+            {"page": 2}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["page_obj"]), 2)
+
+    def test_discover_users_excludes_current_user(self):
+        response = self.client.get(reverse("discover_users"))
+
+        displayed_users = [
+            profile.user for profile in response.context["page_obj"]
+        ]
+
+        self.assertNotIn(self.viewer, displayed_users)
