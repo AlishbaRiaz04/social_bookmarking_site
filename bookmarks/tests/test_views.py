@@ -1,6 +1,10 @@
+from unittest.mock import patch
+
+from django.db import IntegrityError
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+
 from bookmarks.models import Bookmark
 
 User=get_user_model()
@@ -40,8 +44,6 @@ class BookmarkListViewTests(TestCase):
         )
         response=self.client.get(reverse("bookmark_list"))
         self.assertNotIn(bookmark2, response.context["bookmarks"])
-
-
 
 class EditBookmarkTests(TestCase):
 
@@ -254,6 +256,65 @@ class DetailPageActionsTests(TestCase):
         self.bookmark.save()
         self.client.login(username='bob', password='testpass123')
         self.assertEqual(self.client.get(self.url).status_code, 404)
+
+class CreateBookmarkTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="alice",
+            password="testpass123"
+        )
+        self.client.login(
+            username="alice",
+            password="testpass123"
+        )
+
+    @patch("bookmarks.views.Bookmark.save")
+    def test_duplicate_url_integrity_error_shows_form_error(self, mock_save):
+        error = IntegrityError("duplicate key value violates unique constraint")
+
+        diagnostic = type(
+            "Diagnostic",
+            (),
+            {"constraint_name": "unique_bookmark_per_user"}
+        )()
+
+        cause = Exception("database error")
+        cause.diag = diagnostic
+        error.__cause__ = cause
+
+        mock_save.side_effect = error
+
+        response = self.client.post(
+            reverse("create_bookmark"),
+            {
+                "title": "Python Documentation",
+                "url": "https://python.org/",
+                "description": "Python documentation",
+                "is_public": True,
+                "tag_names": "",
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("url", response.context["form"].errors)
+        self.assertContains(response, "You have already bookmarked this URL.")
+
+    @patch("bookmarks.views.Bookmark.save")
+    def test_unrelated_integrity_error_is_reraised(self, mock_save):
+        mock_save.side_effect = IntegrityError("unrelated constraint")
+
+        with self.assertRaises(IntegrityError):
+            self.client.post(
+                reverse("create_bookmark"),
+                {
+                    "title": "Python Documentation",
+                    "url": "https://python.org/",
+                    "description": "Python documentation",
+                    "is_public": True,
+                    "tag_names": "",
+                }
+            )
 
 
 

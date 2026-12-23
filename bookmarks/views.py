@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 from urllib.parse import urlsplit
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from django.contrib.auth import login
 
 from .forms import BookmarkForm, SearchForm, ImportBookmarksForm
@@ -21,15 +21,36 @@ def create_bookmark(request):
         form=BookmarkForm(request.POST, user=request.user)
 
         if form.is_valid():
-            bookmark=form.save(commit=False)
-            bookmark.user=request.user
-            bookmark.save()
-            form.save_m2m()
-            return redirect("bookmark_list")
+            try:
+                with transaction.atomic():
+                    bookmark=form.save(commit=False)
+                    bookmark.user=request.user
+                    bookmark.save()
+                    form.save_m2m()
+            except IntegrityError as error:
+                if is_duplicate_bookmark_error(error):
+                    form.add_error(
+                        "url",
+                        "You have already bookmarked this URL."
+                    )
+                else:
+                    raise
+            else:
+                return redirect("bookmark_list")
     else:
         form=BookmarkForm(user=request.user)
 
     return render(request, "bookmarks/create_bookmark.html", {"form": form})
+
+def is_duplicate_bookmark_error(exception):
+    cause=exception.__cause__
+    if cause is None:
+        return False
+    diagnostic = getattr(cause, "diag", None)
+    constraint_name= getattr(diagnostic, "constraint_name", None)
+
+    return constraint_name == "unique_bookmark_per_user"
+
 
 @login_required
 def bookmark_list(request):

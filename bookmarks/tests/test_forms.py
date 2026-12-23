@@ -7,6 +7,7 @@ from bookmarks.forms import BookmarkForm, SearchForm, ImportBookmarksForm
 from bookmarks.models import Tag, Bookmark, Profile
 from bookmarks.utils import normalize_url
 User=get_user_model()
+
 class TestBookmarkForm(TestCase):
     def setUp(self):
         self.user=User.objects.create_user(
@@ -133,6 +134,31 @@ class TestBookmarkForm(TestCase):
             user=self.user,
         )
         self.assertTrue(form.is_valid())
+
+
+    def test_save_tags_reuses_existing_tag_ignoring_case(self):
+        existing_tag = Tag.objects.create(name="Python")
+
+        form_data = {
+            "title": "Python Documentation",
+            "url": "https://python.org/",
+            "description": "Python documentation",
+            "is_public": True,
+            "tag_names": "python",
+        }
+
+        form = BookmarkForm(data=form_data, user=self.user)
+        self.assertTrue(form.is_valid())
+
+        form.instance.user = self.user
+        bookmark = form.save()
+
+        self.assertEqual(bookmark.tags.count(), 1)
+        self.assertEqual(
+            bookmark.tags.get().pk,
+            existing_tag.pk,
+        )
+
 class TestSearchForm(TestCase):
 
     def test_query_submission(self):

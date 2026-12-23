@@ -84,7 +84,10 @@ class BookmarkForm(forms.ModelForm):
         tag_objects = []
 
         for tag_name in self.cleaned_data["tag_names"]:
-            tag, created = Tag.objects.get_or_create(name=tag_name)
+            tag, created = Tag.objects.get_or_create(
+                name__iexact=tag_name,
+                defaults={"name": tag_name},
+            )
             tag_objects.append(tag)
 
         self.instance.tags.set(tag_objects)
