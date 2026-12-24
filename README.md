@@ -183,3 +183,4 @@ social_bookmarking_site/
 - The `.env` file is required for database credentials and the Django secret key.
 - The development server is intended for local development, not production deployment.
 - With `DEBUG=False`, `runserver` does not serve static files. A production deployment would need its own static file serving.
+- URL fragments are preserved during URL normalization, so URLs with different fragments are treated as distinct bookmarks.
