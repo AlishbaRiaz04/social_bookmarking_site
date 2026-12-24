@@ -206,6 +206,20 @@ class TestBookmarkForm(TestCase):
             form.cleaned_data["tag_names"],
             ["machine learning"],
         )
+
+    def test_normalize_url_preserves_fragment(self):
+        url = normalize_url("https://example.com/guide#installation")
+
+        self.assertEqual(
+            url,
+            "https://example.com/guide#installation",
+        )
+
+    def test_normalize_url_distinguishes_different_fragments(self):
+        first = normalize_url("https://example.com/guide#installation")
+        second = normalize_url("https://example.com/guide#configuration")
+
+        self.assertNotEqual(first, second)
 class TestSearchForm(TestCase):
 
     def test_query_submission(self):

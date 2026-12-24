@@ -109,6 +109,27 @@ class ImportBookmarkTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/login/", response.url)
 
+    def test_empty_html_shows_warning_message(self):
+        html = "<html><head><title>Empty</title></head><body></body></html>"
+
+        response = self.client.post(
+            self.url,
+            {"html_file": self.create_html_file(html)}
+        )
+
+        self.assertRedirects(response, reverse("bookmark_list"))
+        messages_list = list(response.wsgi_request._messages)
+
+        self.assertEqual(len(messages_list), 1)
+        self.assertIn(
+            "No bookmarks were found",
+            str(messages_list[0]),
+        )
+        self.assertEqual(
+            Bookmark.objects.filter(user=self.user).count(),
+            0,
+        )
+
 class ImportTagsAndDescriptionTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user("alice", password="testpass123")

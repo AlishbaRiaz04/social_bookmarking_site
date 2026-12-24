@@ -308,7 +308,15 @@ def import_bookmarks(request):
             to_create = []
             skipped_count = 0
 
-            for item in parse_bookmarks_html(html_content):
+            parsed_bookmarks = parse_bookmarks_html(html_content)
+            if not parsed_bookmarks:
+                messages.warning(
+                    request,
+                    "No bookmarks were found in the uploaded HTML file."
+                )
+                return redirect("bookmark_list")
+
+            for item in parsed_bookmarks:
                 url = item["url"]
                 parsed_url = urlsplit(url)
 

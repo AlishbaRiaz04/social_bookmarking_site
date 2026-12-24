@@ -12,7 +12,7 @@ def normalize_url(url):
         parts.netloc.lower(),
         parts.path.rstrip("/"),
         parts.query,
-        "",
+        parts.fragment,
     ))
 
 def parse_bookmarks_html(html_content):
