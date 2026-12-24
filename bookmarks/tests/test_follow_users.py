@@ -1,8 +1,8 @@
 
-from django.test import TestCase
 from django.contrib.auth import get_user_model
+from django.test import TestCase
+
 from bookmarks.models import Profile
-from django.urls import reverse
 
 User = get_user_model()
 

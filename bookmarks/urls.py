@@ -1,6 +1,6 @@
 from django.urls import path
+
 from . import views
-from .views import discover_users, toggle_visibility
 
 urlpatterns=[
     path("create/", views.create_bookmark, name="create_bookmark"),

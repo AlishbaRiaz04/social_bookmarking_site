@@ -1,4 +1,5 @@
 from django.test import SimpleTestCase
+
 from bookmarks.templatetags.bookmark_filters import domain_name
 
 

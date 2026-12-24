@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import Bookmark, Profile, Tag
 
+
 @admin.register(Bookmark)
 class BookmarkAdmin(admin.ModelAdmin):
     list_display = ('title', 'user', 'is_public', 'created_at')

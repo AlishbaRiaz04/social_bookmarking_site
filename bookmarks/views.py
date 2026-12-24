@@ -1,18 +1,20 @@
-from django.db.models import Q, Count
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
-from django.contrib.auth.forms import UserCreationForm
 from urllib.parse import urlsplit
-from django.contrib import messages
-from django.core.paginator import Paginator
-from django.db import transaction, IntegrityError
-from django.contrib.auth import login
-from django.http import Http404
 
-from .forms import BookmarkForm, SearchForm, ImportBookmarksForm
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.core.paginator import Paginator
+from django.db import IntegrityError, transaction
+from django.db.models import Count, Q
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from .forms import BookmarkForm, ImportBookmarksForm, SearchForm
 from .models import Bookmark, Profile, Tag
 from .utils import normalize_url, parse_bookmarks_html
+
 
 # Create your views here.
 @login_required

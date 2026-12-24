@@ -1,8 +1,8 @@
 from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.test import TestCase
-from django.contrib.auth import get_user_model
 from django.urls import reverse
 
 from bookmarks.models import Bookmark
@@ -46,23 +46,22 @@ class BookmarkListViewTests(TestCase):
         self.assertNotIn(bookmark2, response.context["bookmarks"])
 
 class EditBookmarkTests(TestCase):
-
     def setUp(self):
-        self.user = User.objects.create_user(
-            username="alice",
-            password="testpass123"
+        self.user = User.objects.create_user(username="alice", password="testpass123")
+
+        self.bob = User.objects.create_user(
+            username="bob",
+            password="testpass123",
         )
 
-        self.client.login(
-            username="alice",
-            password="testpass123"
-        )
+        self.client.login(username="alice", password="testpass123")
 
-        self.bookmark = Bookmark.objects.create(                user=self.user,
+        self.bookmark = Bookmark.objects.create(
+            user=self.user,
             title="Python Roadmap",
             url="https://roadmap.sh/python",
             description="Learn Python",
-            is_public=False
+            is_public=False,
         )
 
     def test_owner_can_access_edit_page(self):
@@ -100,11 +99,6 @@ class EditBookmarkTests(TestCase):
         )
 
     def test_user_cannot_edit_another_users_bookmark(self):
-        bob = User.objects.create_user(
-            username="bob",
-            password="testpass123"
-        )
-
         self.client.logout()
         self.client.login(
             username="bob",

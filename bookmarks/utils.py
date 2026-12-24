@@ -1,4 +1,5 @@
 from urllib.parse import urlsplit, urlunsplit
+
 from bs4 import BeautifulSoup
 
 MAX_TAG_LENGTH=100

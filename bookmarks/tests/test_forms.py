@@ -1,11 +1,11 @@
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
-from django.test import TestCase
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
 
-from bookmarks.forms import BookmarkForm, SearchForm, ImportBookmarksForm
-from bookmarks.models import Tag, Bookmark, Profile
+from bookmarks.forms import BookmarkForm, ImportBookmarksForm, SearchForm
+from bookmarks.models import Bookmark, Tag
 from bookmarks.utils import normalize_url
+
 User=get_user_model()
 
 class TestBookmarkForm(TestCase):

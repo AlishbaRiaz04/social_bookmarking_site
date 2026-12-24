@@ -1,7 +1,8 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
 from django.db import IntegrityError
-from bookmarks.models import Bookmark, Tag, Profile
+from django.test import TestCase
+
+from bookmarks.models import Bookmark, Tag
 
 User = get_user_model()
 class TestBookmark(TestCase):
@@ -86,13 +87,11 @@ class TestTag(TestCase):
         self.assertEqual(str(tag), "python")
 
     def test_tag_with_names_differing_in_capitalization_cannot_be_saved(self):
-        tag=Tag.objects.create(
-            name="Python"
-        )
+        Tag.objects.create(name="Python")
+
         with self.assertRaises(IntegrityError):
-            Tag.objects.create(
-                name="python"
-            )
+            Tag.objects.create(name="python")
+
 class TestProfile(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(

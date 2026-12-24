@@ -1,4 +1,5 @@
 from django import forms
+
 from .models import Bookmark, Tag
 from .utils import normalize_url
 
@@ -84,7 +85,7 @@ class BookmarkForm(forms.ModelForm):
         tag_objects = []
 
         for tag_name in self.cleaned_data["tag_names"]:
-            tag, created = Tag.objects.get_or_create(
+            tag, _ = Tag.objects.get_or_create(
                 name__iexact=tag_name,
                 defaults={"name": tag_name},
             )
