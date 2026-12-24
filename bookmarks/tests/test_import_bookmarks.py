@@ -146,3 +146,33 @@ class ImportTagsAndDescriptionTests(TestCase):
         self.do_import()
         self.do_import()
         self.assertEqual(Bookmark.objects.filter(user=self.user).count(), 3)
+
+    def test_imported_tags_normalize_multiple_spaces(self):
+        html = '<a href="https://example.com" TAGS="Machine   Learning">Example</a>'
+        self.do_import(html.encode("utf-8"))
+
+        bookmark = Bookmark.objects.get(user=self.user)
+        self.assertEqual(
+            list(bookmark.tags.values_list("name", flat=True)),
+            ["machine learning"],
+        )
+
+    def test_imported_tags_normalize_tabs_and_newlines(self):
+        html = '<a href="https://example.com" TAGS="Machine\tLearning, Deep\nLearning">Example</a>'
+        self.do_import(html.encode("utf-8"))
+
+        bookmark = Bookmark.objects.get(user=self.user)
+        self.assertEqual(
+            sorted(bookmark.tags.values_list("name", flat=True)),
+            ["deep learning", "machine learning"],
+        )
+
+    def test_imported_tags_deduplicate_after_normalization(self):
+        html = '<a href="https://example.com" TAGS="Machine Learning, machine   learning">Example</a>'
+        self.do_import(html.encode("utf-8"))
+
+        bookmark = Bookmark.objects.get(user=self.user)
+        self.assertEqual(
+            list(bookmark.tags.values_list("name", flat=True)),
+            ["machine learning"],
+        )

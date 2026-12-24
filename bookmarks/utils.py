@@ -33,7 +33,7 @@ def parse_bookmarks_html(html_content):
         raw_tags=link.get("tags", "")
         tags=[]
         for name in raw_tags.split(","):
-            name = name.strip().lower()
+            name = " ".join(name.split()).lower()
             if name and len(name) <= MAX_TAG_LENGTH and name not in tags:
                 tags.append(name)
 

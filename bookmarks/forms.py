@@ -48,7 +48,7 @@ class BookmarkForm(forms.ModelForm):
         max_length=Tag._meta.get_field("name").max_length
 
         for tag in tags:
-            tag = tag.strip().lower()
+            tag = " ".join(tag.split()).lower()
 
             if len(tag) > max_length:
                 raise forms.ValidationError(

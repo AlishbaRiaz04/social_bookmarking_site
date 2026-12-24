@@ -3,7 +3,6 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib.auth.forms import UserCreationForm
-from bs4 import BeautifulSoup
 from urllib.parse import urlsplit
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -107,7 +106,7 @@ def toggle_visibility(request, pk):
     bookmark.is_public=not bookmark.is_public
     bookmark.save(update_fields=["is_public", "updated_at"])
 
-    if request.headers.get("HX_Request") == "true":
+    if request.headers.get("HX-Request") == "true":
         return render(
             request,
             "bookmarks/partials/visibility_toggle.html",

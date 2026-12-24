@@ -159,6 +159,53 @@ class TestBookmarkForm(TestCase):
             existing_tag.pk,
         )
 
+    def test_clean_tag_names_normalizes_multiple_spaces(self):
+        form = BookmarkForm(
+            data={
+                "title": "Test",
+                "url": "https://example.com",
+                "tag_names": "machine   learning",
+            },
+            user=self.user,
+        )
+
+        self.assertTrue(form.is_valid())
+        self.assertEqual(
+            form.cleaned_data["tag_names"],
+            ["machine learning"],
+        )
+
+    def test_clean_tag_names_normalizes_tabs_and_newlines(self):
+        form = BookmarkForm(
+            data={
+                "title": "Test",
+                "url": "https://example.com",
+                "tag_names": "machine\tlearning, deep\nlearning",
+            },
+            user=self.user,
+        )
+
+        self.assertTrue(form.is_valid())
+        self.assertEqual(
+            form.cleaned_data["tag_names"],
+            ["machine learning", "deep learning"],
+        )
+
+    def test_clean_tag_names_removes_duplicates_after_normalization(self):
+        form = BookmarkForm(
+            data={
+                "title": "Test",
+                "url": "https://example.com",
+                "tag_names": "machine learning, machine   learning",
+            },
+            user=self.user,
+        )
+
+        self.assertTrue(form.is_valid())
+        self.assertEqual(
+            form.cleaned_data["tag_names"],
+            ["machine learning"],
+        )
 class TestSearchForm(TestCase):
 
     def test_query_submission(self):
