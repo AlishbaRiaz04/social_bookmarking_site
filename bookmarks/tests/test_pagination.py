@@ -232,3 +232,45 @@ class DiscoverUsersPaginationTests(TestCase):
         ]
 
         self.assertNotIn(self.viewer, displayed_users)
+
+    def test_discover_users_shows_public_bookmark_count(self):
+        public_user = User.objects.get(username="user00")
+        private_user = User.objects.get(username="user01")
+
+        Bookmark.objects.create(
+            user=public_user,
+            title="Public 1",
+            url="https://example.com/public-1",
+            is_public=True,
+        )
+        Bookmark.objects.create(
+            user=public_user,
+            title="Public 2",
+            url="https://example.com/public-2",
+            is_public=True,
+        )
+        Bookmark.objects.create(
+            user=public_user,
+            title="Private",
+            url="https://example.com/private",
+            is_public=False,
+        )
+        Bookmark.objects.create(
+            user=private_user,
+            title="Private only",
+            url="https://example.com/private-only",
+            is_public=False,
+        )
+
+        response = self.client.get(reverse("discover_users"))
+
+        profiles = {
+            profile.user.username: profile
+            for profile in response.context["page_obj"]
+        }
+
+        self.assertEqual(profiles["user00"].public_bookmark_count, 2)
+        self.assertEqual(profiles["user01"].public_bookmark_count, 0)
+        self.assertEqual(profiles["user02"].public_bookmark_count, 0)
+        self.assertContains(response, "Public bookmarks: 2")
+        self.assertContains(response, "Public bookmarks: 0")

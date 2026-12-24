@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
@@ -237,9 +237,17 @@ def discover_users(request):
         user=request.user
     )
 
-    profiles = Profile.objects.exclude(
-        user=request.user
-    ).select_related("user").order_by("user__username")
+    profiles = (
+        Profile.objects.exclude(user=request.user)
+        .select_related("user")
+        .annotate(
+            public_bookmark_count=Count(
+                "user__bookmarks",
+                filter=Q(user__bookmarks__is_public=True),
+            )
+        )
+        .order_by("user__username")
+    )
 
     paginator=Paginator(profiles, 10)
     page_obj=paginator.get_page(request.GET.get("page"))

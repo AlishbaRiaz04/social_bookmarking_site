@@ -9,6 +9,8 @@
         <div class="card">
             <h3>{{ profile.user.username }}</h3>
 
+            <p>Public bookmarks: {{ profile.public_bookmark_count }}</p>
+
             {% include "bookmarks/partials/follow_button.html" %}
         </div>
     {% empty %}
