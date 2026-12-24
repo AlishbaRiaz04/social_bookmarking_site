@@ -19,6 +19,17 @@ class TagPageTests(TestCase):
         self.private.tags.add(self.tag)
         self.url = reverse('tag_bookmarks', args=['python'])
 
+        self.private_only_tag = Tag.objects.create(name='secret-tag')
+
+        self.private_only_bookmark = Bookmark.objects.create(
+            user=self.alice,
+            title='Secret bookmark',
+            url='https://secret.com',
+            is_public=False,
+        )
+
+        self.private_only_bookmark.tags.add(self.private_only_tag)
+
     def titles(self, response):
         return [b.title for b in response.context['page_obj']]
 
@@ -35,3 +46,17 @@ class TagPageTests(TestCase):
 
     def test_unknown_tag_is_404(self):
         self.assertEqual(self.client.get(reverse('tag_bookmarks', args=['nope'])).status_code, 404)
+
+    def test_other_user_cannot_access_private_only_tag(self):
+        self.client.login(username='bob', password='testpass123')
+
+        url = reverse('tag_bookmarks', args=['secret-tag'])
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_visitor_cannot_access_private_only_tag(self):
+        url = reverse('tag_bookmarks', args=['secret-tag'])
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 404)

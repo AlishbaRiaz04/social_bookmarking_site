@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction, IntegrityError
 from django.contrib.auth import login
+from django.http import Http404
 
 from .forms import BookmarkForm, SearchForm, ImportBookmarksForm
 from .models import Bookmark, Profile, Tag
@@ -386,6 +387,9 @@ def tag_bookmarks(request, name):
         .prefetch_related('tags')
         .order_by('-created_at', '-pk')
     )
+    if not bookmarks.exists():
+        raise Http404("Tag not found")
+
     page_obj = Paginator(bookmarks, 10).get_page(request.GET.get('page'))
 
     return render(request, 'bookmarks/tag_bookmarks.html', {'tag': tag, 'page_obj': page_obj})
